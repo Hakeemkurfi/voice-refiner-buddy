@@ -483,7 +483,7 @@ function Index() {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [batchCamera, setBatchCamera] = useState(false);
   const [batchProgress, setBatchProgress] = useState<{ done: number; total: number; pages: number } | null>(null);
-  const batchWorkRef = useRef<{ images: string[]; questions: PhotoQuestion[]; pagesRead: number; next: number; context: string; toPi: boolean; speech: string[] } | null>(null);
+  const batchWorkRef = useRef<{ images: string[]; questions: PhotoQuestion[]; pagesRead: number; next: number; context: string; toPi: boolean; speech: string[]; announced?: boolean } | null>(null);
   const [batchFailed, setBatchFailed] = useState(false);
 
   // Pages are read ONE AT A TIME and each page's questions are solved before the
@@ -496,7 +496,7 @@ function Index() {
     setBatchFailed(false);
     const pageCount = work.images.length;
     if (!work.toPi) tts.setHold(true);
-    if (!work.toPi && work.next === 0 && work.pagesRead === 0) tts.enqueueItem({ id: crypto.randomUUID(), title: "Solving", steps: [`Solving in progress. ${pageCount} page${pageCount === 1 ? "" : "s"} received. Page 1 first.`] });
+    if (!work.toPi && work.next === 0 && work.pagesRead === 0 && !work.announced) tts.enqueueItem({ id: crypto.randomUUID(), title: "Solving", steps: [`Solving in progress. ${pageCount} page${pageCount === 1 ? "" : "s"} received. Page 1 first.`] });
     setError(null);
     const deliver = (item: { id: string; title: string; steps: string[] }) => {
       if (work.toPi) { addItem(item, false); work.speech.push(item.steps.join("\n")); }
@@ -563,6 +563,13 @@ function Index() {
 
   const onPickPhotos = async (files: File[]) => {
     if (!files.length) return;
+    // Start the voice in the same tap that sends the pages (before any slow work),
+    // so the phone keeps audio alive when the screen is locked straight away.
+    const announced = !sendToPiRef.current;
+    if (announced) {
+      tts.setHold(true);
+      tts.enqueueItem({ id: crypto.randomUUID(), title: "Solving", steps: [`Solving in progress. ${files.length} page${files.length === 1 ? "" : "s"} received. Page 1 first.`] });
+    }
     setBatchBusy(true);
     setBatchProgress(null);
     setBatchFailed(false);
@@ -572,10 +579,11 @@ function Index() {
       // Convert sequentially to avoid several full-resolution canvases in memory.
       const images: string[] = [];
       for (const file of files) images.push(await fileToBase64(file));
-      batchWorkRef.current = { images, questions: [], pagesRead: 0, next: 0, context: contextRef.current, toPi: sendToPiRef.current, speech: [] };
+      batchWorkRef.current = { images, questions: [], pagesRead: 0, next: 0, context: contextRef.current, toPi: sendToPiRef.current, speech: [], announced };
       await runPhotoBatch();
     } catch (e) {
       setError(`Photo upload failed: ${(e as Error).message}`);
+      tts.setHold(false);
       setBatchBusy(false);
     }
   };

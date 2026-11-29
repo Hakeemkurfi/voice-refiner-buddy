@@ -751,13 +751,13 @@ function Index() {
       for (let i = 0; i < pages.length; i++) {
         setPdfProgress({ done: i + 1, total: pages.length });
         setStatus(`Page ${i + 1}/${pages.length}: solving with AI…`);
-        const out = await analyze({
+        const out = await withNetworkRetry(() => analyze({
           data: {
             image_b64: pages[i],
             contextText: contextRef.current,
             model: "deepseek",
           },
-        });
+        }), { onRetry: (a) => setStatus(`Connection dropped. Reconnecting to Axon (try ${a + 1})…`) });
         const spoken = stepsToSpeech(out.steps ?? []);
         if (!spoken) continue;
         setStatus(`Page ${i + 1}/${pages.length}: generating audio…`);
@@ -970,7 +970,7 @@ function Index() {
               <InstantCamera
                 batch={batchCamera}
                 onClose={() => setCameraOpen(false)}
-                onShot={(file) => { setCameraOpen(false); void onPickPhoto(file); }}
+                onShot={(file) => { setCameraOpen(false); void onPickPhotos([file]); }}
                 onBatch={(files) => { setCameraOpen(false); void onPickPhotos(files); }}
               />
             )}

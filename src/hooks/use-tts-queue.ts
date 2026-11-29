@@ -217,6 +217,28 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     [rate, ensureAudio, fetchVoice],
   );
 
+  const holdRef = useRef(false);
+  const holdSinceRef = useRef(0);
+  const playSilence = useCallback((onEnd: () => void) => {
+    const audio = ensureAudio();
+    const myToken = ++tokenRef.current;
+    if (!audio) { setTimeout(() => { if (myToken === tokenRef.current) onEnd(); }, 1500); return; }
+    const url = URL.createObjectURL(silentWav(1.5));
+    audio.src = url;
+    audio.playbackRate = 1;
+    audio.onplay = null;
+    const done = () => { URL.revokeObjectURL(url); if (myToken === tokenRef.current && !manualStopRef.current) onEnd(); };
+    audio.onended = done;
+    audio.onerror = () => { URL.revokeObjectURL(url); setTimeout(() => { if (myToken === tokenRef.current && !manualStopRef.current) onEnd(); }, 1500); };
+    audio.play().catch(() => { URL.revokeObjectURL(url); setTimeout(() => { if (myToken === tokenRef.current && !manualStopRef.current) onEnd(); }, 1500); });
+  }, [ensureAudio]);
+
+  // Keep one continuous audio session alive across pages of a batch.
+  const setHold = useCallback((on: boolean) => {
+    holdRef.current = on;
+    holdSinceRef.current = Date.now();
+  }, []);
+
   const findFlatIdx = useCallback((ii: number, si: number) => {
     return flatRef.current.findIndex((f) => f.itemIdx === ii && f.stepIdx === si);
   }, []);
@@ -230,7 +252,24 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
       const playIdx = (k: number) => {
         // New answers may arrive while this line plays. Never capture an old tail.
         const currentFlat = flatRef.current;
-        if (k >= currentFlat.length) { runningRef.current = false; return; }
+        if (k >= currentFlat.length) {
+          // While a multi-page batch is still solving, hold the same audio
+          // session open with short silence (and an occasional spoken
+          // reminder) so the next page continues without another tap.
+          if (holdRef.current && !manualStopRef.current) {
+            const waited = Date.now() - holdSinceRef.current;
+            if (waited > 25000) {
+              holdSinceRef.current = Date.now();
+              speak("Still solving the next part.", () => playIdx(k));
+            } else {
+              playSilence(() => playIdx(k));
+            }
+            return;
+          }
+          runningRef.current = false;
+          return;
+        }
+        holdSinceRef.current = Date.now();
         const cur = currentFlat[k];
         if (!cur) return;
         currentItemIdxRef.current = cur.itemIdx;
@@ -243,7 +282,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
       };
       playIdx(start);
     },
-    [findFlatIdx, speak, fetchVoice],
+    [findFlatIdx, speak, fetchVoice, playSilence],
   );
 
   const addItem = useCallback(
@@ -400,6 +439,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     setRate,
     addItem,
     enqueueItem,
+    setHold,
     speakNow,
     announce,
     unlockAudio,
@@ -409,4 +449,17 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     stop,
     pauseResume,
   };
+}
+
+function silentWav(seconds: number): Blob {
+  const rate = 8000;
+  const n = Math.floor(rate * seconds);
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const w = (o: number, t: string) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, n * 2, true);
+  return new Blob([buf], { type: "audio/wav" });
 }

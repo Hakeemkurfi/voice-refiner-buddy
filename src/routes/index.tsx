@@ -495,7 +495,8 @@ function Index() {
     setBatchBusy(true);
     setBatchFailed(false);
     const pageCount = work.images.length;
-    if (!work.toPi && work.next === 0 && work.pagesRead === 0) tts.announce(`Solving in progress. ${pageCount} page${pageCount === 1 ? "" : "s"} received.`);
+    if (!work.toPi) tts.setHold(true);
+    if (!work.toPi && work.next === 0 && work.pagesRead === 0) tts.enqueueItem({ id: crypto.randomUUID(), title: "Solving", steps: [`Solving in progress. ${pageCount} page${pageCount === 1 ? "" : "s"} received. Page 1 first.`] });
     setError(null);
     const deliver = (item: { id: string; title: string; steps: string[] }) => {
       if (work.toPi) { addItem(item, false); work.speech.push(item.steps.join("\n")); }
@@ -506,6 +507,7 @@ function Index() {
         if (work.next >= work.questions.length) {
           const page = work.pagesRead + 1;
           const image = work.images[page - 1];
+          if (page > 1) deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [`Page ${page - 1} is finished. Next, page ${page} of ${pageCount}. Solving now.`] });
           setStatus(`Reading page ${page} of ${pageCount}…`);
           const result = await inventoryQuestions({ data: { images_b64: image ? [image] : [] } });
           const found = result.questions.map((q) => ({ ...q, label: pageCount > 1 ? `Page ${page}, ${q.label}` : q.label, pages: [page] }));
@@ -554,6 +556,7 @@ function Index() {
       setBatchFailed(true);
       setError(`Pages kept for retry. ${(e as Error).message}`);
     } finally {
+      tts.setHold(false);
       setBatchBusy(false);
     }
   };

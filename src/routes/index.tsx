@@ -483,50 +483,63 @@ function Index() {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [batchCamera, setBatchCamera] = useState(false);
   const [batchProgress, setBatchProgress] = useState<{ done: number; total: number; pages: number } | null>(null);
-  const batchWorkRef = useRef<{ images: string[]; questions: PhotoQuestion[] | null; next: number; context: string; toPi: boolean; speech: string[] } | null>(null);
+  const batchWorkRef = useRef<{ images: string[]; questions: PhotoQuestion[]; pagesRead: number; next: number; context: string; toPi: boolean; speech: string[] } | null>(null);
   const [batchFailed, setBatchFailed] = useState(false);
 
+  // Pages are read ONE AT A TIME and each page's questions are solved before the
+  // next page is read, so a second page can never be dropped by an all-pages read
+  // and the voice keeps flowing from page to page.
   const runPhotoBatch = async () => {
     const work = batchWorkRef.current;
     if (!work) return;
     setBatchBusy(true);
     setBatchFailed(false);
-    if (!work.toPi) tts.announce(`Solving in progress. ${work.images.length} page${work.images.length === 1 ? "" : "s"} received.`);
+    const pageCount = work.images.length;
+    if (!work.toPi && work.next === 0 && work.pagesRead === 0) tts.announce(`Solving in progress. ${pageCount} page${pageCount === 1 ? "" : "s"} received.`);
     setError(null);
+    const deliver = (item: { id: string; title: string; steps: string[] }) => {
+      if (work.toPi) { addItem(item, false); work.speech.push(item.steps.join("\n")); }
+      else tts.enqueueItem(item);
+    };
     try {
-      if (!work.questions) {
-        setStatus(`Reading all ${work.images.length} pages…`);
-        const result = await inventoryQuestions({ data: { images_b64: work.images } });
-        work.questions = result.questions;
-      }
-      const questions = work.questions;
-      setBatchProgress({ done: work.next, total: questions.length, pages: work.images.length });
-      const offset = work.next;
-      await solvePhotoQuestions(questions.slice(offset), async (question, index) => {
-        setStatus(`Solving ${question.label} (${offset + index + 1} of ${questions.length})…`);
-        if (!work.toPi && index === 0) tts.announce("Still solving. The first answer is almost ready.");
-        const images = question.pages.flatMap((page) => {
+      while (work.next < work.questions.length || work.pagesRead < pageCount) {
+        if (work.next >= work.questions.length) {
+          const page = work.pagesRead + 1;
           const image = work.images[page - 1];
-          return image ? [image] : [];
+          setStatus(`Reading page ${page} of ${pageCount}…`);
+          const result = await inventoryQuestions({ data: { images_b64: image ? [image] : [] } });
+          const found = result.questions.map((q) => ({ ...q, label: pageCount > 1 ? `Page ${page}, ${q.label}` : q.label, pages: [page] }));
+          work.pagesRead = page;
+          if (!found.length) {
+            deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [`Page ${page}. No question could be read on this page. Please retake it.`] });
+            continue;
+          }
+          work.questions.push(...found);
+        }
+        const questions = work.questions;
+        setBatchProgress({ done: work.next, total: questions.length, pages: pageCount });
+        const offset = work.next;
+        await solvePhotoQuestions(questions.slice(offset), async (question, index) => {
+          setStatus(`Solving ${question.label} (${offset + index + 1} of ${questions.length} so far)…`);
+          if (!work.toPi && offset === 0 && index === 0) tts.announce("Still solving. The first answer is almost ready.");
+          const images = question.pages.flatMap((p) => { const img = work.images[p - 1]; return img ? [img] : []; });
+          const result = await analyze({ data: {
+            images_b64: images,
+            batchQuestion: question.text,
+            contextText: work.context,
+            model: "deepseek",
+          } });
+          if (!result.steps.length) throw new Error(`${question.label} did not return an answer.`);
+          return result;
+        }, (out, question, index) => {
+          deliver({ id: crypto.randomUUID(), title: question.label, steps: out.steps });
+          work.next = offset + index + 1;
+          hasPriorResultRef.current = true;
+          setExtracted(out.extractedText ?? "");
+          setUsedModel(out.modelUsed);
+          setBatchProgress({ done: work.next, total: questions.length, pages: pageCount });
         });
-        const result = await analyze({ data: {
-          images_b64: images,
-          batchQuestion: question.text,
-          contextText: work.context,
-          model: "deepseek",
-        } });
-        if (!result.steps.length) throw new Error(`${question.label} did not return an answer.`);
-        return result;
-      }, (out, question, index) => {
-        const item = { id: crypto.randomUUID(), title: question.label, steps: out.steps };
-        if (work.toPi) { addItem(item, false); work.speech.push(out.steps.join("\n")); }
-        else tts.enqueueItem(item);
-        work.next = offset + index + 1;
-        hasPriorResultRef.current = true;
-        setExtracted(out.extractedText ?? "");
-        setUsedModel(out.modelUsed);
-        setBatchProgress({ done: work.next, total: questions.length, pages: work.images.length });
-      });
+      }
       if (work.toPi) {
         const response = await fetch("/api/public/pi-say", {
           method: "POST",
@@ -535,7 +548,7 @@ function Index() {
         });
         if (!response.ok) throw new Error("Answers are ready but could not be sent to the Pi.");
       }
-      setStatus(work.toPi ? "All answers sent to your Pi." : `All ${questions.length} answers are ready. Listening in question order.`);
+      setStatus(work.toPi ? "All answers sent to your Pi." : `All ${work.questions.length} answers from ${pageCount} pages are ready. Listening in question order.`);
       batchWorkRef.current = null;
     } catch (e) {
       setBatchFailed(true);
@@ -556,7 +569,7 @@ function Index() {
       // Convert sequentially to avoid several full-resolution canvases in memory.
       const images: string[] = [];
       for (const file of files) images.push(await fileToBase64(file));
-      batchWorkRef.current = { images, questions: null, next: 0, context: contextRef.current, toPi: sendToPiRef.current, speech: [] };
+      batchWorkRef.current = { images, questions: [], pagesRead: 0, next: 0, context: contextRef.current, toPi: sendToPiRef.current, speech: [] };
       await runPhotoBatch();
     } catch (e) {
       setError(`Photo upload failed: ${(e as Error).message}`);

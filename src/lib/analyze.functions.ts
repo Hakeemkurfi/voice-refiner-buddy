@@ -576,6 +576,7 @@ export const inventoryPhotoQuestions = createServerFn({ method: "POST" })
       parsed = await callGemini("flash", { images_b64: data.images_b64, contextText: instruction }, geminiKey, instruction);
     }
     if (parsed?.incomplete) throw new Error("The page inventory ended early. Please submit fewer pages together.");
+    if (Array.isArray(parsed?.questions) && parsed.questions.length === 0) return { questions: [] as ReturnType<typeof validatePhotoQuestions> };
     return { questions: validatePhotoQuestions(parsed?.questions, data.images_b64.length) };
   });
 

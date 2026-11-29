@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeImage, inventoryPhotoQuestions } from "@/lib/analyze.functions";
-import { solvePhotoQuestions, type PhotoQuestion } from "@/lib/photo-batch";
+import { solvePhotoQuestions, withNetworkRetry, type PhotoQuestion } from "@/lib/photo-batch";
 import { useTtsQueue } from "@/hooks/use-tts-queue";
 import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
@@ -509,7 +509,7 @@ function Index() {
           const image = work.images[page - 1];
           if (page > 1) deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [`Page ${page - 1} is finished. Next, page ${page} of ${pageCount}. Solving now.`] });
           setStatus(`Reading page ${page} of ${pageCount}…`);
-          const result = await inventoryQuestions({ data: { images_b64: image ? [image] : [] } });
+          const result = await withNetworkRetry(() => inventoryQuestions({ data: { images_b64: image ? [image] : [] } }), { onRetry: (a) => setStatus(`Connection dropped. Reconnecting to Axon (try ${a + 1})…`) });
           const found = result.questions.map((q) => ({ ...q, label: pageCount > 1 ? `Page ${page}, ${q.label}` : q.label, pages: [page] }));
           work.pagesRead = page;
           if (!found.length) {
@@ -525,12 +525,12 @@ function Index() {
           setStatus(`Solving ${question.label} (${offset + index + 1} of ${questions.length} so far)…`);
           if (!work.toPi && offset === 0 && index === 0) tts.announce("Still solving. The first answer is almost ready.");
           const images = question.pages.flatMap((p) => { const img = work.images[p - 1]; return img ? [img] : []; });
-          const result = await analyze({ data: {
+          const result = await withNetworkRetry(() => analyze({ data: {
             images_b64: images,
             batchQuestion: question.text,
             contextText: work.context,
             model: "deepseek",
-          } });
+          } }), { onRetry: (a) => setStatus(`Connection dropped. Reconnecting to Axon (try ${a + 1})…`) });
           if (!result.steps.length) throw new Error(`${question.label} did not return an answer.`);
           return result;
         }, (out, question, index) => {
@@ -543,11 +543,11 @@ function Index() {
         });
       }
       if (work.toPi) {
-        const response = await fetch("/api/public/pi-say", {
+        const response = await withNetworkRetry(() => fetch("/api/public/pi-say", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: work.speech.join("\n\n") }),
-        });
+        }));
         if (!response.ok) throw new Error("Answers are ready but could not be sent to the Pi.");
       }
       setStatus(work.toPi ? "All answers sent to your Pi." : `All ${work.questions.length} answers from ${pageCount} pages are ready. Listening in question order.`);

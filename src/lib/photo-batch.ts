@@ -27,3 +27,23 @@ export async function solvePhotoQuestions<T>(
     ready(answer, question, index);
   }
 }
+// Phone networks drop requests (iOS reports "Load failed"). Retry those
+// automatically so a short signal gap never stops a batch; real answer errors
+// are not retried.
+export function isNetworkError(e: unknown): boolean {
+  const m = String((e as Error)?.message ?? e).toLowerCase();
+  return /load failed|failed to fetch|networkerror|network connection|network request failed|the internet connection|timed out|aborted/.test(m);
+}
+export async function withNetworkRetry<T>(
+  run: () => Promise<T>,
+  opts: { attempts?: number; wait?: (attempt: number) => Promise<void>; onRetry?: (attempt: number) => void } = {},
+): Promise<T> {
+  const attempts = opts.attempts ?? 6;
+  for (let attempt = 1; ; attempt++) {
+    try { return await run(); } catch (e) {
+      if (!isNetworkError(e) || attempt >= attempts) throw e;
+      opts.onRetry?.(attempt);
+      await (opts.wait ?? ((a) => new Promise((r) => setTimeout(r, Math.min(15000, 2000 * a)))))(attempt);
+    }
+  }
+}

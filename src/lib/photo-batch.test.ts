@@ -40,3 +40,17 @@ describe("multi-page question queue", () => {
     expect(delivered).toEqual(["1"]);
   });
 });
+import { withNetworkRetry } from "./photo-batch";
+describe("network drops during solving", () => {
+  it("retries a dropped phone request until it reaches Axon", async () => {
+    let calls = 0;
+    const out = await withNetworkRetry(async () => { if (++calls < 3) throw new TypeError("Load failed"); return "ok"; }, { wait: async () => {} });
+    expect(out).toBe("ok");
+    expect(calls).toBe(3);
+  });
+  it("does not retry a real answer error", async () => {
+    let calls = 0;
+    await expect(withNetworkRetry(async () => { calls++; throw new Error("did not return an answer"); }, { wait: async () => {} })).rejects.toThrow();
+    expect(calls).toBe(1);
+  });
+});

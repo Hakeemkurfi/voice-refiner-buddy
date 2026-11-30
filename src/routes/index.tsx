@@ -57,6 +57,10 @@ type EventRow = {
   created_at: string;
 };
 
+function solvingAnnouncement(pages: number): string {
+  return pages === 1 ? "Photo received. Solving in progress." : `${pages} pages received. Solving in progress. Page 1 first.`;
+}
+
 function Index() {
   const [phoneOutput, setPhoneOutput] = useState(false);
   useEffect(() => {
@@ -485,6 +489,15 @@ function Index() {
   const [batchProgress, setBatchProgress] = useState<{ done: number; total: number; pages: number } | null>(null);
   const batchWorkRef = useRef<{ images: string[]; questions: PhotoQuestion[]; pagesRead: number; next: number; context: string; toPi: boolean; speech: string[]; announced?: boolean } | null>(null);
   const [batchFailed, setBatchFailed] = useState(false);
+  const pickTokenRef = useRef(0);
+  // Warm the first voice lines while the camera is open, so the announcement
+  // plays the instant the shutter is tapped.
+  const warmVoice = () => {
+    void prepareAudio();
+    if (!sendToPiRef.current) tts.prefetch([solvingAnnouncement(1), "Still solving the next part."]);
+  };
+  // Runs synchronously inside the shutter / send tap (an iPhone allows sound only there).
+  const startVoiceInTap = () => { if (!sendToPiRef.current) tts.beginJob(); };
 
   // Pages are read ONE AT A TIME and each page's questions are solved before the
   // next page is read, so a second page can never be dropped by an all-pages read
@@ -495,21 +508,28 @@ function Index() {
     setBatchBusy(true);
     setBatchFailed(false);
     const pageCount = work.images.length;
+    // A newer photo replaces this job: stop quietly without touching the new one.
+    let finished = false;
+    const stale = () => !finished && batchWorkRef.current !== work;
+    const onRetry = (a: number) => { if (!stale()) setStatus(`Connection dropped. Reconnecting to Axon (try ${a + 1})…`); };
     if (!work.toPi) tts.setHold(true);
     if (!work.toPi && work.next === 0 && work.pagesRead === 0 && !work.announced) tts.enqueueItem({ id: crypto.randomUUID(), title: "Solving", steps: [`Solving in progress. ${pageCount} page${pageCount === 1 ? "" : "s"} received. Page 1 first.`] });
     setError(null);
     const deliver = (item: { id: string; title: string; steps: string[] }) => {
+      if (stale()) return;
       if (work.toPi) { addItem(item, false); work.speech.push(item.steps.join("\n")); }
       else tts.enqueueItem(item);
     };
     try {
       while (work.next < work.questions.length || work.pagesRead < pageCount) {
+        if (stale()) return;
         if (work.next >= work.questions.length) {
           const page = work.pagesRead + 1;
           const image = work.images[page - 1];
           if (page > 1) deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [`Page ${page - 1} is finished. Next, page ${page} of ${pageCount}. Solving now.`] });
           setStatus(`Reading page ${page} of ${pageCount}…`);
-          const result = await withNetworkRetry(() => inventoryQuestions({ data: { images_b64: image ? [image] : [] } }), { onRetry: (a) => setStatus(`Connection dropped. Reconnecting to Axon (try ${a + 1})…`) });
+          const result = await withNetworkRetry(() => inventoryQuestions({ data: { images_b64: image ? [image] : [] } }), { onRetry });
+          if (stale()) return;
           const found = result.questions.map((q) => ({ ...q, label: pageCount > 1 ? `Page ${page}, ${q.label}` : q.label, pages: [page] }));
           work.pagesRead = page;
           if (!found.length) {
@@ -522,6 +542,7 @@ function Index() {
         setBatchProgress({ done: work.next, total: questions.length, pages: pageCount });
         const offset = work.next;
         await solvePhotoQuestions(questions.slice(offset), async (question, index) => {
+          if (stale()) throw new Error("replaced by a newer photo");
           setStatus(`Solving ${question.label} (${offset + index + 1} of ${questions.length} so far)…`);
           if (!work.toPi && offset === 0 && index === 0) tts.announce("Still solving. The first answer is almost ready.");
           const images = question.pages.flatMap((p) => { const img = work.images[p - 1]; return img ? [img] : []; });
@@ -530,10 +551,12 @@ function Index() {
             batchQuestion: question.text,
             contextText: work.context,
             model: "deepseek",
-          } }), { onRetry: (a) => setStatus(`Connection dropped. Reconnecting to Axon (try ${a + 1})…`) });
+          } }), { onRetry });
+          if (stale()) throw new Error("replaced by a newer photo");
           if (!result.steps.length) throw new Error(`${question.label} did not return an answer.`);
           return result;
         }, (out, question, index) => {
+          if (stale()) return;
           deliver({ id: crypto.randomUUID(), title: question.label, steps: out.steps });
           work.next = offset + index + 1;
           hasPriorResultRef.current = true;
@@ -551,24 +574,28 @@ function Index() {
         if (!response.ok) throw new Error("Answers are ready but could not be sent to the Pi.");
       }
       setStatus(work.toPi ? "All answers sent to your Pi." : `All ${work.questions.length} answers from ${pageCount} pages are ready. Listening in question order.`);
+      finished = true;
       batchWorkRef.current = null;
     } catch (e) {
+      if (stale()) return;
       setBatchFailed(true);
       setError(`Pages kept for retry. ${(e as Error).message}`);
     } finally {
-      tts.setHold(false);
-      setBatchBusy(false);
+      if (finished || !stale()) { tts.setHold(false); setBatchBusy(false); }
     }
   };
 
   const onPickPhotos = async (files: File[]) => {
     if (!files.length) return;
+    // A new photo always replaces the job in progress: old answers and old voice stop.
+    const myPick = ++pickTokenRef.current;
+    batchWorkRef.current = null;
     // Start the voice in the same tap that sends the pages (before any slow work),
     // so the phone keeps audio alive when the screen is locked straight away.
     const announced = !sendToPiRef.current;
     if (announced) {
-      tts.setHold(true);
-      tts.enqueueItem({ id: crypto.randomUUID(), title: "Solving", steps: [`Solving in progress. ${files.length} page${files.length === 1 ? "" : "s"} received. Page 1 first.`] });
+      tts.beginJob();
+      tts.enqueueItem({ id: crypto.randomUUID(), title: "Solving", steps: [solvingAnnouncement(files.length)] });
     }
     setBatchBusy(true);
     setBatchProgress(null);
@@ -579,9 +606,11 @@ function Index() {
       // Convert sequentially to avoid several full-resolution canvases in memory.
       const images: string[] = [];
       for (const file of files) images.push(await fileToBase64(file));
+      if (myPick !== pickTokenRef.current) return;
       batchWorkRef.current = { images, questions: [], pagesRead: 0, next: 0, context: contextRef.current, toPi: sendToPiRef.current, speech: [], announced };
       await runPhotoBatch();
     } catch (e) {
+      if (myPick !== pickTokenRef.current) return;
       setError(`Photo upload failed: ${(e as Error).message}`);
       tts.setHold(false);
       setBatchBusy(false);
@@ -957,19 +986,20 @@ function Index() {
             <Button
               type="button"
               variant="outline"
-              disabled={busy || batchBusy}
-              onClick={() => { void prepareAudio(); setBatchCamera(false); setCameraOpen(true); }}
+              disabled={busy}
+              onClick={() => { warmVoice(); setBatchCamera(false); setCameraOpen(true); }}
             >
               <Camera className="h-4 w-4" />
               Take photo
             </Button>
-            <Button variant="outline" disabled={busy || batchBusy} onClick={() => {
-              void prepareAudio(); setBatchCamera(true); setCameraOpen(true);
+            <Button variant="outline" disabled={busy} onClick={() => {
+              warmVoice(); setBatchCamera(true); setCameraOpen(true);
             }}><Layers className="h-4 w-4" /> Take several pages</Button>
             {cameraOpen && (
               <InstantCamera
                 batch={batchCamera}
                 onClose={() => setCameraOpen(false)}
+                onSend={startVoiceInTap}
                 onShot={(file) => { setCameraOpen(false); void onPickPhotos([file]); }}
                 onBatch={(files) => { setCameraOpen(false); void onPickPhotos(files); }}
               />
@@ -985,7 +1015,7 @@ function Index() {
                 accept="image/*"
                 multiple
                 className="hidden"
-                disabled={busy || batchBusy}
+                disabled={busy}
                 onChange={(e) => {
                   void onPickPhotos(Array.from(e.target.files ?? []));
                   e.target.value = "";

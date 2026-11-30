@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 
 // Live in-page camera: one tap on the shutter captures and sends the photo
 // straight away (no "Use photo / Retake" screen from the phone's camera app).
-export function InstantCamera({ onShot, onClose, batch = false, onBatch }: {
+export function InstantCamera({ onShot, onClose, batch = false, onBatch, onSend }: {
   onShot: (file: File) => void;
+  /** Called synchronously inside the tap that sends photos, so sound can start at once. */
+  onSend?: () => void;
   onClose: () => void;
   batch?: boolean;
   onBatch?: (files: File[]) => void;
@@ -38,6 +40,7 @@ export function InstantCamera({ onShot, onClose, batch = false, onBatch }: {
   const shoot = () => {
     const v = videoRef.current;
     if (!v || !v.videoWidth) return;
+    if (!batch) onSend?.();
     setCapturing(true);
     const c = document.createElement("canvas");
     c.width = v.videoWidth;
@@ -68,7 +71,7 @@ export function InstantCamera({ onShot, onClose, batch = false, onBatch }: {
           <Camera className="h-7 w-7" />
         </Button>
         {batch ? (
-          <Button disabled={!photos.length || capturing} onClick={() => onBatch?.(photos)}>
+          <Button disabled={!photos.length || capturing} onClick={() => { onSend?.(); onBatch?.(photos); }}>
             Solve {photos.length} {photos.length === 1 ? "page" : "pages"}
           </Button>
         ) : <span className="w-20" />}

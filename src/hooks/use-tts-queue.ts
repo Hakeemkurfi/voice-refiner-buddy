@@ -10,7 +10,23 @@ export type TtsItem = { id: string; title: string; steps: string[] };
 export const SILENT_AUDIO_ANCHOR =
   "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
+// Keep the phone's player busy with looping silence. Called synchronously
+// inside the tap that sends a photo, and again whenever the next voice clip is
+// still downloading, so a locked iPhone never sees a silent gap and never
+// suspends Axon before the answer arrives.
+export function startBridge(audio: HTMLAudioElement, silenceUrl: string): void {
+  if (audio.loop && audio.src === silenceUrl && !audio.paused) return;
+  audio.onplay = null;
+  audio.onended = null;
+  audio.onerror = null;
+  audio.loop = true;
+  audio.src = silenceUrl;
+  audio.playbackRate = 1;
+  void audio.play().catch(() => undefined);
+}
+
 export async function primeAudioElement(audio: HTMLAudioElement): Promise<void> {
+  audio.loop = false;
   audio.onplay = null;
   audio.onended = null;
   audio.onerror = null;
@@ -46,6 +62,12 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
   // Voice clips fetched ahead of time (next line loads while this one plays),
   // each retried so one network hiccup does not stop the answer mid-way.
   const voiceCacheRef = useRef(new Map<string, Promise<Blob>>());
+  const readyVoiceRef = useRef(new Set<string>());
+  const silenceUrlRef = useRef<string | null>(null);
+  const silenceUrl = () => {
+    if (!silenceUrlRef.current) silenceUrlRef.current = URL.createObjectURL(silentWav(1));
+    return silenceUrlRef.current;
+  };
 
   useEffect(() => {
     currentItemIdxRef.current = currentItemIdx;
@@ -102,7 +124,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
         throw lastErr;
       };
       const p = attempt();
-      p.catch(() => cache.delete(key));
+      p.then(() => readyVoiceRef.current.add(key), () => cache.delete(key));
       cache.set(key, p);
       if (cache.size > 40) {
         const first = cache.keys().next().value;
@@ -166,11 +188,14 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
       if (!audio) return fallbackToSpeech();
 
       pendingRef.current = true;
+      // Clip not downloaded yet: fill the wait with silence on the same player.
+      if (!readyVoiceRef.current.has(`${voice}|${rate}|${text}`)) startBridge(audio, silenceUrl());
       fetchVoice(text)
         .then(async (blob) => {
           if (myToken === tokenRef.current) pendingRef.current = false;
           if (myToken !== tokenRef.current) return;
           const url = URL.createObjectURL(blob);
+          audio.loop = false;
           audio.src = url;
           audio.playbackRate = 1; // server already applied speed
           audio.onplay = () => {
@@ -191,6 +216,8 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
             setSpeaking(false);
             fallbackToSpeech();
           };
+          // Paused by the earbuds while the clip downloaded: stay paused.
+          if (manualStopRef.current) { setSpeaking(false); return; }
           try {
             await audio.play();
           } catch (error) {
@@ -214,7 +241,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
           fallbackToSpeech();
         });
     },
-    [rate, ensureAudio, fetchVoice],
+    [rate, voice, ensureAudio, fetchVoice],
   );
 
   const holdRef = useRef(false);
@@ -224,6 +251,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     const myToken = ++tokenRef.current;
     if (!audio) { setTimeout(() => { if (myToken === tokenRef.current) onEnd(); }, 1500); return; }
     const url = URL.createObjectURL(silentWav(1.5));
+    audio.loop = false;
     audio.src = url;
     audio.playbackRate = 1;
     audio.onplay = null;
@@ -315,6 +343,29 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     speak(text);
   }, [speak]);
 
+  // Start a new photo job NOW (call inside the tap): drop the old answers,
+  // stop the old voice, and start the player with silence straight away.
+  const beginJob = useCallback(() => {
+    const audio = ensureAudio();
+    tokenRef.current++;
+    runningRef.current = false;
+    pendingRef.current = false;
+    manualStopRef.current = false;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    itemsRef.current = [];
+    flatRef.current = [];
+    setItems([]);
+    setCurrentItemIdx(0);
+    setStepIdx(0);
+    holdRef.current = true;
+    holdSinceRef.current = Date.now();
+    if (audio) startBridge(audio, silenceUrl());
+  }, [ensureAudio]);
+
+  const prefetch = useCallback((texts: string[]) => {
+    texts.forEach((t) => void fetchVoice(t).catch(() => undefined));
+  }, [fetchVoice]);
+
   const speakNow = useCallback((text: string) => speak(text), [speak]);
 
   const stop = useCallback(() => {
@@ -322,6 +373,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     manualStopRef.current = true;
     tokenRef.current++;
     try {
+      if (audioRef.current) audioRef.current.loop = false;
       audioRef.current?.pause();
       if (audioRef.current) audioRef.current.currentTime = 0;
     } catch { /* ignore */ }
@@ -440,6 +492,8 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     addItem,
     enqueueItem,
     setHold,
+    beginJob,
+    prefetch,
     speakNow,
     announce,
     unlockAudio,

@@ -7,6 +7,7 @@ import { solvePhotoQuestions, withNetworkRetry, type PhotoQuestion } from "@/lib
 import { useTtsQueue } from "@/hooks/use-tts-queue";
 import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
+import { RecentPhotos } from "@/components/recent-photos";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -84,6 +85,7 @@ function Index() {
   const [busy, setBusy] = useState(false);
   const [batchBusy, setBatchBusy] = useState(false);
   const [lastImage, setLastImage] = useState<string | null>(null);
+  const [recentPhotos, setRecentPhotos] = useState<File[]>([]);
   const [sendToPi, setSendToPi] = useState(false);
   const sendToPiRef = useRef(false);
   useEffect(() => {
@@ -587,6 +589,7 @@ function Index() {
 
   const onPickPhotos = async (files: File[]) => {
     if (!files.length) return;
+    setRecentPhotos(files);
     // A new photo always replaces the job in progress: old answers and old voice stop.
     const myPick = ++pickTokenRef.current;
     batchWorkRef.current = null;
@@ -1028,6 +1031,7 @@ function Index() {
           {batchFailed && <Button variant="outline" className="mt-3 gap-2" onClick={() => { void runPhotoBatch(); }}>
             <RefreshCw className="h-4 w-4" /> Retry remaining questions
           </Button>}
+          <RecentPhotos files={recentPhotos} />
           <p className="text-[10px] text-muted-foreground mt-2">
             The full solution uses your usual numbered lines and exact repeats. Voice starts automatically when ready;
             if your phone blocks it, use Play answer below.

@@ -1,4 +1,5 @@
 # Exam preparation
+- [x] Show and save latest submitted phone photos; further reduce narrated working without changing correctness or pen codes.
 - [x] Preserve the uploaded calculus sheet with checked English reference passages.
 - [x] Apply precise matrix, graph, formula and repeated-line dictation to Pi and web answers.
 - [x] Test calculus answers and retrieval.

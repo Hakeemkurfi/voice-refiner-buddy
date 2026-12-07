@@ -1,0 +1,80 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { constantTimeEqual, deviceIdSchema } from "@/lib/pi-answer";
+
+// Pi camera -> phone. The Pi only captures and uploads the ORIGINAL JPEG
+// (X-Axon-Pi-Key). The paired phone (X-Axon-Device-Token) downloads it and
+// runs the same solve + voice flow as a phone photo.
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-Axon-Pi-Key, X-Axon-Device-Token",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS } });
+const MAX_BYTES = 15 * 1024 * 1024;
+
+async function sha256(s: string) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+function piKeyOk(request: Request) {
+  const expected = (process.env["AXON_PI_KEY"] ?? "").trim().replace(/^AXON_PI_KEY=/, "").replace(/^["']|["']$/g, "");
+  const got = (request.headers.get("x-axon-pi-key") ?? "").trim();
+  return !!expected && expected.length >= 16 && constantTimeEqual(got, expected);
+}
+async function admin() {
+  return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+}
+
+export const Route = createFileRoute("/api/public/pi-photo")({
+  server: {
+    handlers: {
+      OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
+
+      // Phone: ?after=<id> -> newest photo id, or ?id=<id> -> the JPEG bytes.
+      GET: async ({ request }) => {
+        const tok = request.headers.get("x-axon-device-token") ?? "";
+        if (tok.length < 32 || tok.length > 128) return json({ error: "not paired" }, 401);
+        const db = await admin();
+        const { data: dev } = await db.from("pi_devices").select("device_id").eq("token_hash", await sha256(tok)).maybeSingle();
+        if (!dev) return json({ error: "not paired" }, 401);
+        const url = new URL(request.url);
+        const id = Number(url.searchParams.get("id") ?? "");
+        if (Number.isInteger(id) && id > 0) {
+          const { data: row } = await db.from("pi_photos").select("path").eq("id", id).eq("device_id", dev.device_id).maybeSingle();
+          if (!row) return json({ error: "not found" }, 404);
+          const { data: file, error } = await db.storage.from("pi-photos").download(row.path);
+          if (error || !file) return json({ error: "download failed" }, 500);
+          return new Response(file, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "no-store", ...CORS } });
+        }
+        const { data: latest } = await db.from("pi_photos").select("id, created_at, bytes")
+          .eq("device_id", dev.device_id).order("id", { ascending: false }).limit(1).maybeSingle();
+        return json({ latest: latest ?? null });
+      },
+
+      // Pi: raw JPEG body, ?device_id=<AXON_DEVICE_ID>. Stored byte-for-byte.
+      POST: async ({ request }) => {
+        if (!piKeyOk(request)) return json({ error: "unauthorized" }, 401);
+        const device = deviceIdSchema.safeParse(new URL(request.url).searchParams.get("device_id") ?? "");
+        if (!device.success) return json({ error: "device_id missing or invalid" }, 400);
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (bytes.length < 1000 || bytes.length > MAX_BYTES) return json({ error: "photo empty or larger than 15 MB" }, 400);
+        if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return json({ error: "not a JPEG" }, 400);
+        const db = await admin();
+        const path = `${device.data}/${Date.now()}.jpg`;
+        const up = await db.storage.from("pi-photos").upload(path, bytes, { contentType: "image/jpeg", upsert: false });
+        if (up.error) return json({ error: "upload failed" }, 500);
+        const { data: row, error } = await db.from("pi_photos").insert({ device_id: device.data, path, bytes: bytes.length }).select("id").single();
+        if (error || !row) return json({ error: "save failed" }, 500);
+        // Keep only the last 10 photos per device.
+        const { data: old } = await db.from("pi_photos").select("id, path").eq("device_id", device.data).order("id", { ascending: false }).range(10, 100);
+        if (old?.length) {
+          await db.storage.from("pi-photos").remove(old.map((o) => o.path));
+          await db.from("pi_photos").delete().in("id", old.map((o) => o.id));
+        }
+        return json({ ok: true, photo_id: row.id, bytes: bytes.length });
+      },
+    },
+  },
+});

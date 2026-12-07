@@ -583,7 +583,7 @@ function Index() {
       setBatchFailed(true);
       setError(`Pages kept for retry. ${(e as Error).message}`);
     } finally {
-      if (finished || !stale()) { tts.setHold(false); setBatchBusy(false); }
+      if (finished || !stale()) { if (piCameraRef.current) tts.setHold(true, false); else tts.setHold(false); setBatchBusy(false); }
     }
   };
 
@@ -619,6 +619,59 @@ function Index() {
       setBatchBusy(false);
     }
   };
+  // ── Pi camera -> this phone: the Pi only captures; the phone solves and speaks.
+  const [piCamera, setPiCamera] = useState(false);
+  const piCameraRef = useRef(false);
+  const piSeenRef = useRef<number | null>(null);
+  const onPickPhotosRef = useRef(onPickPhotos);
+  onPickPhotosRef.current = onPickPhotos;
+  const togglePiCamera = () => {
+    const on = !piCameraRef.current;
+    if (on && !localStorage.getItem("axon-phone-token")) {
+      setError("Pair this phone with your Pi first (6-digit code in the Phone Audio section).");
+      return;
+    }
+    piCameraRef.current = on;
+    setPiCamera(on);
+    if (on) {
+      // Inside the tap: unlock sound and keep it alive with silence while waiting.
+      void prepareAudio();
+      tts.beginJob();
+      tts.enqueueItem({ id: crypto.randomUUID(), title: "Pi camera", steps: ["Pi camera ready. Press capture."] });
+      tts.setHold(true, false);
+      piSeenRef.current = null;
+      setStatus("Waiting for a photo from your Pi…");
+    } else {
+      tts.setHold(false);
+      setStatus("Pi camera stopped.");
+    }
+  };
+  useEffect(() => {
+    if (!piCamera) return;
+    let alive = true;
+    const tick = async () => {
+      const token = localStorage.getItem("axon-phone-token");
+      if (!token) return;
+      try {
+        const r = await fetch("/api/public/pi-photo", { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
+        if (!r.ok) return;
+        const d = (await r.json()) as { latest: { id: number } | null };
+        const id = d.latest?.id ?? 0;
+        if (piSeenRef.current === null) { piSeenRef.current = id; return; } // ignore photos from before
+        if (!alive || id <= piSeenRef.current) return;
+        piSeenRef.current = id;
+        const img = await fetch(`/api/public/pi-photo?id=${id}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
+        if (!img.ok || !alive) return;
+        const blob = await img.blob();
+        // Original bytes from the Pi; a newer Pi photo replaces the job in progress.
+        void onPickPhotosRef.current([new File([blob], `pi-${id}.jpg`, { type: "image/jpeg" })]);
+      } catch { /* network blip: try again next tick */ }
+    };
+    void tick();
+    const t = setInterval(() => { void tick(); }, 2500);
+    return () => { alive = false; clearInterval(t); };
+  }, [piCamera]);
+
   const onPickPhoto = async (file: File | null, useProModel = false) => {
     if (!file) return;
     try {

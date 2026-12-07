@@ -16,6 +16,7 @@ import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
 import { Route as ApiPublicEventRouteImport } from './routes/api/public/event'
 import { Route as ApiPublicNeuroRouteImport } from './routes/api/public/neuro'
 import { Route as ApiPublicPiAnswerRouteImport } from './routes/api/public/pi-answer'
+import { Route as ApiPublicPiPhotoRouteImport } from './routes/api/public/pi-photo'
 import { Route as ApiPublicPiSayRouteImport } from './routes/api/public/pi-say'
 import { Route as ApiPublicSolveRouteImport } from './routes/api/public/solve'
 import { Route as ApiPublicTriggerRouteImport } from './routes/api/public/trigger'
@@ -57,6 +58,11 @@ const ApiPublicPiAnswerRoute = ApiPublicPiAnswerRouteImport.update({
   path: '/api/public/pi-answer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPiPhotoRoute = ApiPublicPiPhotoRouteImport.update({
+  id: '/api/public/pi-photo',
+  path: '/api/public/pi-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPiSayRoute = ApiPublicPiSayRouteImport.update({
   id: '/api/public/pi-say',
   path: '/api/public/pi-say',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
+  '/api/public/pi-photo': typeof ApiPublicPiPhotoRoute
   '/api/public/pi-say': typeof ApiPublicPiSayRoute
   '/api/public/solve': typeof ApiPublicSolveRoute
   '/api/public/trigger': typeof ApiPublicTriggerRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
+  '/api/public/pi-photo': typeof ApiPublicPiPhotoRoute
   '/api/public/pi-say': typeof ApiPublicPiSayRoute
   '/api/public/solve': typeof ApiPublicSolveRoute
   '/api/public/trigger': typeof ApiPublicTriggerRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
+  '/api/public/pi-photo': typeof ApiPublicPiPhotoRoute
   '/api/public/pi-say': typeof ApiPublicPiSayRoute
   '/api/public/solve': typeof ApiPublicSolveRoute
   '/api/public/trigger': typeof ApiPublicTriggerRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/api/public/event'
     | '/api/public/neuro'
     | '/api/public/pi-answer'
+    | '/api/public/pi-photo'
     | '/api/public/pi-say'
     | '/api/public/solve'
     | '/api/public/trigger'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/api/public/event'
     | '/api/public/neuro'
     | '/api/public/pi-answer'
+    | '/api/public/pi-photo'
     | '/api/public/pi-say'
     | '/api/public/solve'
     | '/api/public/trigger'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/api/public/event'
     | '/api/public/neuro'
     | '/api/public/pi-answer'
+    | '/api/public/pi-photo'
     | '/api/public/pi-say'
     | '/api/public/solve'
     | '/api/public/trigger'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   ApiPublicEventRoute: typeof ApiPublicEventRoute
   ApiPublicNeuroRoute: typeof ApiPublicNeuroRoute
   ApiPublicPiAnswerRoute: typeof ApiPublicPiAnswerRoute
+  ApiPublicPiPhotoRoute: typeof ApiPublicPiPhotoRoute
   ApiPublicPiSayRoute: typeof ApiPublicPiSayRoute
   ApiPublicSolveRoute: typeof ApiPublicSolveRoute
   ApiPublicTriggerRoute: typeof ApiPublicTriggerRoute
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPiAnswerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/pi-photo': {
+      id: '/api/public/pi-photo'
+      path: '/api/public/pi-photo'
+      fullPath: '/api/public/pi-photo'
+      preLoaderRoute: typeof ApiPublicPiPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pi-say': {
       id: '/api/public/pi-say'
       path: '/api/public/pi-say'
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEventRoute: ApiPublicEventRoute,
   ApiPublicNeuroRoute: ApiPublicNeuroRoute,
   ApiPublicPiAnswerRoute: ApiPublicPiAnswerRoute,
+  ApiPublicPiPhotoRoute: ApiPublicPiPhotoRoute,
   ApiPublicPiSayRoute: ApiPublicPiSayRoute,
   ApiPublicSolveRoute: ApiPublicSolveRoute,
   ApiPublicTriggerRoute: ApiPublicTriggerRoute,

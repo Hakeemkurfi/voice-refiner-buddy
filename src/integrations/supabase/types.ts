@@ -24,6 +24,7 @@ export type Database = {
           seq: number
           sharpness: number | null
         }
+        ComputedFields: never
         Insert: {
           burst_id: string
           byte_size?: number | null
@@ -62,6 +63,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id?: string | null
@@ -90,6 +92,7 @@ export type Database = {
           image_b64: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id?: string | null
@@ -111,17 +114,18 @@ export type Database = {
           bulb: boolean
           client_name: string
           device_id: string | null
-          eeg: Json
+          eeg: NonNullable<Json>
           emotion: string
           id: string
           intensity: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bulb?: boolean
           client_name?: string
           device_id?: string | null
-          eeg?: Json
+          eeg?: NonNullable<Json>
           emotion?: string
           id: string
           intensity?: number
@@ -131,7 +135,7 @@ export type Database = {
           bulb?: boolean
           client_name?: string
           device_id?: string | null
-          eeg?: Json
+          eeg?: NonNullable<Json>
           emotion?: string
           id?: string
           intensity?: number
@@ -150,12 +154,13 @@ export type Database = {
           event_cursor: number
           question_id: string
           revision: number
-          sections: Json
+          sections: NonNullable<Json>
           status: string
           title: string | null
           updated_at: string
           voice: string | null
         }
+        ComputedFields: never
         Insert: {
           boot_session_id?: string | null
           capture_sequence: number
@@ -166,7 +171,7 @@ export type Database = {
           event_cursor?: number
           question_id?: string
           revision?: number
-          sections?: Json
+          sections?: NonNullable<Json>
           status?: string
           title?: string | null
           updated_at?: string
@@ -182,7 +187,7 @@ export type Database = {
           event_cursor?: number
           question_id?: string
           revision?: number
-          sections?: Json
+          sections?: NonNullable<Json>
           status?: string
           title?: string | null
           updated_at?: string
@@ -198,6 +203,7 @@ export type Database = {
           id: number
           question_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -222,6 +228,7 @@ export type Database = {
           paired_at: string | null
           token_hash: string | null
         }
+        ComputedFields: never
         Insert: {
           capture_seq?: number
           created_at?: string
@@ -245,6 +252,7 @@ export type Database = {
           device_id: string
           expires_at: string
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           created_at?: string
@@ -256,6 +264,31 @@ export type Database = {
           created_at?: string
           device_id?: string
           expires_at?: string
+        }
+        Relationships: []
+      }
+      pi_photos: {
+        Row: {
+          bytes: number
+          created_at: string
+          device_id: string
+          id: number
+          path: string
+        }
+        ComputedFields: never
+        Insert: {
+          bytes: number
+          created_at?: string
+          device_id: string
+          id?: number
+          path: string
+        }
+        Update: {
+          bytes?: number
+          created_at?: string
+          device_id?: string
+          id?: number
+          path?: string
         }
         Relationships: []
       }
@@ -271,6 +304,7 @@ export type Database = {
           section: string | null
           tsv: unknown
         }
+        ComputedFields: never
         Insert: {
           chunk_index: number
           content: string
@@ -280,7 +314,7 @@ export type Database = {
           page?: number | null
           resource_id: string
           section?: string | null
-          tsv?: unknown
+          tsv?: never
         }
         Update: {
           chunk_index?: number
@@ -291,7 +325,7 @@ export type Database = {
           page?: number | null
           resource_id?: string
           section?: string | null
-          tsv?: unknown
+          tsv?: never
         }
         Relationships: [
           {
@@ -319,6 +353,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           char_count?: number
           chunk_count?: number

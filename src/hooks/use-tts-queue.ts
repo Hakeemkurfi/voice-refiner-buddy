@@ -246,6 +246,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
 
   const holdRef = useRef(false);
   const holdSinceRef = useRef(0);
+  const holdRemindRef = useRef(true);
   const playSilence = useCallback((onEnd: () => void) => {
     const audio = ensureAudio();
     const myToken = ++tokenRef.current;
@@ -262,8 +263,10 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
   }, [ensureAudio]);
 
   // Keep one continuous audio session alive across pages of a batch.
-  const setHold = useCallback((on: boolean) => {
+  // remind=false keeps the session alive with silence only (waiting for a Pi photo).
+  const setHold = useCallback((on: boolean, remind = true) => {
     holdRef.current = on;
+    holdRemindRef.current = remind;
     holdSinceRef.current = Date.now();
   }, []);
 
@@ -286,7 +289,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
           // reminder) so the next page continues without another tap.
           if (holdRef.current && !manualStopRef.current) {
             const waited = Date.now() - holdSinceRef.current;
-            if (waited > 25000) {
+            if (waited > 25000 && holdRemindRef.current) {
               holdSinceRef.current = Date.now();
               speak("Still solving the next part.", () => playIdx(k));
             } else {
@@ -358,6 +361,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     setCurrentItemIdx(0);
     setStepIdx(0);
     holdRef.current = true;
+    holdRemindRef.current = true;
     holdSinceRef.current = Date.now();
     if (audio) startBridge(audio, silenceUrl());
   }, [ensureAudio]);

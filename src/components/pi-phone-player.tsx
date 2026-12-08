@@ -314,7 +314,7 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
       setCode("");
       setPairMsg("Paired. This phone will now get your Pi answers.");
     } catch {
-      setPairMsg("Pairing failed. Check the internet and try again.");
+      setPairMsg("The answer from Axon was lost on the way. Reload the page: if you see Unpair this phone, you are paired. If not, get a NEW code from your Pi (each code works once) and try again.");
     }
   };
 

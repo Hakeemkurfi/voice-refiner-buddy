@@ -38,7 +38,7 @@ async function deviceForToken(request: Request) {
   return data?.device_id ?? null;
 }
 
-const pairSchema = z.object({ type: z.literal("pair"), code: z.string().regex(/^\d{6}$/) });
+const pairSchema = z.object({ type: z.literal("pair"), code: z.string().regex(/^\d{6}$/), token: z.string().regex(/^[0-9a-f]{64}$/).optional() });
 const getSchema = z.object({ after: z.coerce.number().int().min(0).default(0), cmd_after: z.coerce.number().int().min(0).default(0) });
 
 export const Route = createFileRoute("/api/public/pi-answer")({
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/api/public/pi-answer")({
           const { data: code } = await db.from("pi_pair_codes").select("device_id, expires_at").eq("code_hash", h).maybeSingle();
           if (!code || Date.parse(code.expires_at) < Date.now()) return json({ error: "code wrong or expired" }, 401);
           await db.from("pi_pair_codes").delete().eq("code_hash", h);
-          const token = randomHex(32);
+          const token = pair.data.token ?? randomHex(32);
           const { error } = await db
             .from("pi_devices")
             .upsert({ device_id: code.device_id, token_hash: await sha256(token), paired_at: new Date().toISOString() }, { onConflict: "device_id" });

@@ -23,6 +23,7 @@ type Answer = {
 };
 
 const TOKEN_KEY = "axon-phone-token";
+const PENDING_KEY = "axon-phone-token-pending";
 const CURSOR_KEY = "axon-phone-cursor";
 
 function silentWavUrl() {
@@ -297,25 +298,68 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
     bind("seekforward", () => { const el = audioRef.current; if (el && Number.isFinite(el.duration)) el.currentTime = Math.min(el.duration - 0.1, el.currentTime + 10); });
   }, [enabled, answer, index, playing, togglePlay, goNext, goPrev]);
 
+  // The phone makes its own token and saves it BEFORE sending the code, so a lost
+  // reply can't leave the Pi paired but the phone unpaired. We then confirm it.
+  const confirmToken = async (tok: string) => {
+    for (let i = 0; i < 4; i++) {
+      try {
+        const r = await fetch("/api/public/pi-photo", { headers: { "X-Axon-Device-Token": tok }, cache: "no-store" });
+        if (r.status === 200) return true;
+        if (r.status === 401) return false;
+      } catch { /* network blip: try again */ }
+      await new Promise((ok) => setTimeout(ok, 1500 * (i + 1)));
+    }
+    return false;
+  };
+  const savePaired = (tok: string) => {
+    try { localStorage.setItem(TOKEN_KEY, tok); localStorage.removeItem(CURSOR_KEY); localStorage.removeItem(PENDING_KEY); } catch { /* storage blocked */ }
+    cursorRef.current = null;
+    setToken(tok);
+    setCode("");
+    setPairMsg("Paired. This phone will now get your Pi answers.");
+  };
+
+  // A pairing that was sent but not confirmed (page closed, reply lost): check it now.
+  useEffect(() => {
+    let pending: string | null = null;
+    try { pending = localStorage.getItem(PENDING_KEY); } catch { /* ignore */ }
+    if (!pending || localStorage.getItem(TOKEN_KEY)) return;
+    setPairMsg("Checking your last pairing…");
+    void confirmToken(pending).then((ok) => {
+      if (ok) savePaired(pending!);
+      else { try { localStorage.removeItem(PENDING_KEY); } catch { /* ignore */ } setPairMsg(""); }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const pair = async () => {
     setPairMsg("Pairing...");
-    try {
-      const res = await fetch("/api/public/pi-answer", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "pair", code: code.trim() }),
-      });
-      const d = (await res.json()) as { token?: string; error?: string };
-      if (!res.ok || !d.token) return setPairMsg(d.error ?? "Pairing failed.");
-      localStorage.setItem(TOKEN_KEY, d.token);
-      localStorage.removeItem(CURSOR_KEY);
-      cursorRef.current = null;
-      setToken(d.token);
-      setCode("");
-      setPairMsg("Paired. This phone will now get your Pi answers.");
-    } catch {
-      setPairMsg("The answer from Axon was lost on the way. Reload the page: if you see Unpair this phone, you are paired. If not, get a NEW code from your Pi (each code works once) and try again.");
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    const tok = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem(PENDING_KEY, tok); } catch { /* storage blocked */ }
+    let answered = false;
+    for (let i = 0; i < 3 && !answered; i++) {
+      try {
+        const res = await fetch("/api/public/pi-answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "pair", code: code.trim(), token: tok }),
+        });
+        answered = true;
+        const d = (await res.json().catch(() => ({}))) as { token?: string; error?: string };
+        if (res.ok && d.token === tok) return savePaired(tok);
+        if (res.ok && d.token) return savePaired(d.token);
+        // "code wrong or expired" can also mean our first try already used it.
+        if (await confirmToken(tok)) return savePaired(tok);
+        try { localStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
+        return setPairMsg(d.error === "code wrong or expired" ? "That code is wrong, expired, or already used. Ask your Pi for a NEW code." : d.error ?? "Pairing failed.");
+      } catch {
+        setPairMsg("Connection dropped, checking…");
+        if (await confirmToken(tok)) return savePaired(tok);
+      }
     }
+    setPairMsg("Couldn't reach Axon. Check the internet, then get a NEW code from your Pi and try again.");
   };
 
   const startListening = () => {

@@ -198,3 +198,17 @@ Rollback must be only: set `AXON_OUTPUT=pi`, restart the actual service, and con
 9. Only after that works, test with the phone locked.
 
 If there is no pairing code, the Pi-side update has not been completed. Turning the website switch off and on cannot create one.
+
+## Pi camera -> phone (Pi only captures)
+
+The phone does all solving and speaking, exactly like a phone photo. After each capture, the Pi uploads the ORIGINAL JPEG (no resize, no recompress):
+
+```sh
+curl -sS -X POST --data-binary @/path/to/capture.jpg \
+  -H "Content-Type: image/jpeg" -H "X-Axon-Pi-Key: $AXON_PI_KEY" \
+  "https://axondynamics.lovable.app/api/public/pi-photo?device_id=$AXON_DEVICE_ID"
+# -> {"ok":true,"photo_id":12,"bytes":3125123}
+```
+
+In Python: `requests.post(URL, params={"device_id": DEV}, data=open(p,"rb").read(), headers={"Content-Type":"image/jpeg","X-Axon-Pi-Key":KEY}, timeout=(10,60))`.
+Max 15 MB. Do not call /api/public/ask and do not speak on the Pi in this mode. The phone must be paired (6-digit code) and the user taps **Use Pi camera** once; a newer photo replaces the one in progress.

@@ -1051,6 +1051,9 @@ function Index() {
             <Button variant="outline" disabled={busy} onClick={() => {
               warmVoice(); setBatchCamera(true); setCameraOpen(true);
             }}><Layers className="h-4 w-4" /> Take several pages</Button>
+            <Button variant={piCamera ? "default" : "outline"} onClick={togglePiCamera}>
+              <Camera className="h-4 w-4" /> {piCamera ? "Stop Pi camera" : "Use Pi camera"}
+            </Button>
             {cameraOpen && (
               <InstantCamera
                 batch={batchCamera}

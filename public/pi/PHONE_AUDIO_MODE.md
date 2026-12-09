@@ -230,3 +230,10 @@ Actions:
 - `prev` - rewind 10 seconds. `next` - skip to the next question.
 
 Reply `{"ok":true}`. The phone reacts within about 2 seconds; presses older than the command age limit are ignored.
+
+## Pi camera mode: several pages
+
+Same upload, plus `batch` (1-40 letters/digits/-/_, new per set) and `page` (1-20). Upload each page right after it is taken:
+`POST /api/public/pi-photo?device_id=$AXON_DEVICE_ID&batch=$B&page=$N` (JPEG body).
+When the set is finished, press "send": `POST /api/public/pi-photo?device_id=$AXON_DEVICE_ID&batch=$B&done=<page count>` (empty body).
+The phone then solves all pages in page order, one after another, as one continuous voice. A normal single upload (no batch) still works as before.

@@ -712,14 +712,40 @@ function Index() {
           : `Pi camera ON. Connected, waiting for your capture (checked ${new Date().toLocaleTimeString()}).`);
         if (piSeenRef.current === null) { piSeenRef.current = id; return; } // ignore photos from before
         if (!alive || id <= piSeenRef.current) return;
-        piSeenRef.current = id;
-        const img = await fetch(`/api/public/pi-photo?id=${id}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
-        if (!img.ok || !alive) return;
-        const blob = await img.blob();
+        type PiPhoto = { id: number; batch: string | null; page: number; done: number | null };
+        const lr = await fetch(`/api/public/pi-photo?after=${piSeenRef.current}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
+        if (!lr.ok || !alive) return;
+        const list = ((await lr.json()) as { photos?: PiPhoto[] }).photos ?? [];
+        // Several pages: wait for the Pi's "send" marker, then solve them all in page order.
+        const marker = [...list].reverse().find((p) => p.done !== null);
+        const singles = list.filter((p) => p.batch === null);
+        const lastSingle = singles[singles.length - 1];
+        let pick: PiPhoto[];
+        let seenTo: number;
+        if (marker && (!lastSingle || marker.id > lastSingle.id)) {
+          pick = list.filter((p) => p.batch === marker.batch && p.done === null && p.id < marker.id).sort((a, b) => a.page - b.page);
+          seenTo = marker.id;
+        } else if (lastSingle) {
+          pick = [lastSingle];
+          seenTo = lastSingle.id;
+        } else {
+          const waiting = list.filter((p) => p.batch !== null && p.done === null).length;
+          if (waiting) setPiInfo(`Pi sent ${waiting} page${waiting > 1 ? "s" : ""}. Press send on the Pi when all pages are taken.`);
+          return;
+        }
+        piSeenRef.current = seenTo;
+        if (!pick.length) return;
+        const files: File[] = [];
+        for (const p of pick) {
+          const img = await fetch(`/api/public/pi-photo?id=${p.id}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
+          if (!alive) return;
+          if (img.ok) files.push(new File([await img.blob()], `pi-${p.id}.jpg`, { type: "image/jpeg" }));
+        }
+        if (!files.length) return;
         piGotRef.current = new Date().toLocaleTimeString();
-        setPiInfo(`Photo received from your Pi (${Math.round(blob.size / 1024)} KB). Solving…`);
+        setPiInfo(`${files.length} photo${files.length > 1 ? "s" : ""} received from your Pi. Solving…`);
         // Original bytes from the Pi; a newer Pi photo replaces the job in progress.
-        void onPickPhotosRef.current([new File([blob], `pi-${id}.jpg`, { type: "image/jpeg" })]);
+        void onPickPhotosRef.current(files);
       } catch { if (alive) setPiInfo("Can't reach Axon right now, trying again…"); }
     };
     void tick();

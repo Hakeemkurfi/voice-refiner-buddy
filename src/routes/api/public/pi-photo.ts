@@ -27,6 +27,16 @@ async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 }
 
+const BATCH_RE = /^[A-Za-z0-9_-]{1,40}$/;
+/** Batch info is kept in the stored path: <dev>/<ts>__<batch>__<page>.jpg or <dev>/done__<batch>__<count>. */
+function parseBatch(path: string): { batch: string | null; page: number; done: number | null } {
+  const name = path.split("/").pop() ?? "";
+  const d = /^done__([A-Za-z0-9_-]+)__(\d+)$/.exec(name);
+  if (d) return { batch: d[1]!, page: 0, done: Number(d[2]) };
+  const m = /^\d+__([A-Za-z0-9_-]+)__(\d+)\.jpg$/.exec(name);
+  return m ? { batch: m[1]!, page: Number(m[2]), done: null } : { batch: null, page: 1, done: null };
+}
+
 export const Route = createFileRoute("/api/public/pi-photo")({
   server: {
     handlers: {
@@ -50,25 +60,45 @@ export const Route = createFileRoute("/api/public/pi-photo")({
         }
         const { data: latest } = await db.from("pi_photos").select("id, created_at, bytes")
           .eq("device_id", dev.device_id).order("id", { ascending: false }).limit(1).maybeSingle();
-        return json({ latest: latest ?? null });
+        const after = Number(url.searchParams.get("after") ?? "");
+        if (!Number.isInteger(after) || after < 0) return json({ latest: latest ?? null });
+        const { data: rows } = await db.from("pi_photos").select("id, path").eq("device_id", dev.device_id)
+          .gt("id", after).order("id", { ascending: true }).limit(40);
+        return json({ latest: latest ?? null, photos: (rows ?? []).map((r) => ({ id: r.id, ...parseBatch(r.path) })) });
       },
 
       // Pi: raw JPEG body, ?device_id=<AXON_DEVICE_ID>. Stored byte-for-byte.
       POST: async ({ request }) => {
         if (!piKeyOk(request)) return json({ error: "unauthorized" }, 401);
-        const device = deviceIdSchema.safeParse(new URL(request.url).searchParams.get("device_id") ?? "");
+        const sp = new URL(request.url).searchParams;
+        const device = deviceIdSchema.safeParse(sp.get("device_id") ?? "");
         if (!device.success) return json({ error: "device_id missing or invalid" }, 400);
+        const batch = sp.get("batch");
+        if (batch !== null && !BATCH_RE.test(batch)) return json({ error: "batch must be 1-40 letters, digits, - or _" }, 400);
+        const page = Number(sp.get("page") ?? "1");
+        const done = sp.get("done");
+        if (batch && done !== null) {
+          // "Send" press: all pages of this batch are uploaded.
+          const n = Number(done);
+          if (!Number.isInteger(n) || n < 1 || n > 20) return json({ error: "done must be the page count 1-20" }, 400);
+          const db0 = await admin();
+          const { data: row, error } = await db0.from("pi_photos")
+            .insert({ device_id: device.data, path: `${device.data}/done__${batch}__${n}`, bytes: 0 }).select("id").single();
+          if (error || !row) return json({ error: "save failed" }, 500);
+          return json({ ok: true, batch, pages: n });
+        }
+        if (batch && (!Number.isInteger(page) || page < 1 || page > 20)) return json({ error: "page must be 1-20" }, 400);
         const bytes = new Uint8Array(await request.arrayBuffer());
         if (bytes.length < 1000 || bytes.length > MAX_BYTES) return json({ error: "photo empty or larger than 15 MB" }, 400);
         if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return json({ error: "not a JPEG" }, 400);
         const db = await admin();
-        const path = `${device.data}/${Date.now()}.jpg`;
+        const path = batch ? `${device.data}/${Date.now()}__${batch}__${page}.jpg` : `${device.data}/${Date.now()}.jpg`;
         const up = await db.storage.from("pi-photos").upload(path, bytes, { contentType: "image/jpeg", upsert: false });
         if (up.error) return json({ error: "upload failed" }, 500);
         const { data: row, error } = await db.from("pi_photos").insert({ device_id: device.data, path, bytes: bytes.length }).select("id").single();
         if (error || !row) return json({ error: "save failed" }, 500);
-        // Keep only the last 10 photos per device.
-        const { data: old } = await db.from("pi_photos").select("id, path").eq("device_id", device.data).order("id", { ascending: false }).range(10, 100);
+        // Keep only the last 40 photos per device.
+        const { data: old } = await db.from("pi_photos").select("id, path").eq("device_id", device.data).order("id", { ascending: false }).range(40, 200);
         if (old?.length) {
           await db.storage.from("pi-photos").remove(old.map((o) => o.path));
           await db.from("pi_photos").delete().in("id", old.map((o) => o.id));

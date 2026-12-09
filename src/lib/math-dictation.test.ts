@@ -33,3 +33,19 @@ t2("keeps question introductions between solutions", () => {
   e2(out).toContain("Q3. Solve 2x=6.");
   e2(out).toContain("Repeat line one: x equals 3.");
 });
+
+import { repeatDictationSteps } from "./math-dictation";
+describe("every working line is spoken twice", () => {
+  test("an unlabelled working line after Solution is repeated", () => {
+    expect(repeatDictationLines("Solution.\nx equals 3."))
+      .toBe("Solution.\nx equals 3.\nRepeat. x equals 3.");
+  });
+  test("state carries across separate answer pieces, titles are said once", () => {
+    expect(repeatDictationSteps(["Question 2. Solve 2x = 6.", "Solution.", "x equals 3."]))
+      .toEqual(["Question 2. Solve 2x = 6.", "Solution.", "x equals 3.\nRepeat. x equals 3."]);
+  });
+  test("several labelled lines on one line are each repeated", () => {
+    expect(repeatDictationLines("Line one: a equals 2. Line two: b equals 5."))
+      .toBe("Line one: a equals 2.\nRepeat line one: a equals 2.\nLine two: b equals 5.\nRepeat line two: b equals 5.");
+  });
+});

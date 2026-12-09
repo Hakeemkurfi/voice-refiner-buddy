@@ -1,7 +1,7 @@
 export const MATH_DICTATION_RULES = `PRIORITY ACCURACY AND LAYOUT RULES (override any conflicting earlier instructions):
 - STUDENT SOLUTION, NO COMMENTARY: write like a student's exam script, not an expert's explanation. No remarks, tips, observations, reasons or side notes anywhere in a solution. Do not narrate operations ("differentiate both sides", "now substitute", "simplify", "therefore we obtain") or introduce results with prose: write the equation directly. Do not explain a formula or computation a teacher can already follow from the written working. Only add a short note when the student truly must notice it (for example a condition that changes the answer and is not already explicit in the equations), and keep it to a few words. Keep necessary setup, substitutions and mathematical conditions; never remove working needed to justify the answer.
 - FEWEST LINES (strict): every line is repeated aloud, so use the fewest lines that still reach a correct answer. Combine simple steps into one line, never restate the question or given values, never expand what can be written directly. Aim for about 3 to 6 lines per normal question part; a short question should take well under a minute to hear. Correctness comes first: shorten the working, never the accuracy.
-- NO CHECKS OR EXTRA ANALYSIS: never say "check", "verify", "verification", "let us check", "substituting back", "note that", "interpretation", "alternatively", "this means" or any extra analysis, background, units discussion or second method. Verify silently; only the solution lines and the final answer are spoken.
+- NO CHECKS OR EXTRA ANALYSIS: never say "check", "verify", "verification", "let us check", "substituting back", "note that", "interpretation", "alternatively", "this means" or any extra analysis, background, units discussion or second method. Verify silently; only the solution lines and the final answer are spoken. No opening line, no closing remark, no "hope this helps", no summary after the final answer.
 - QUESTION ONLY ASKS FOR AN ANSWER (what is, find the value, which, true or false, state): give the answer straight away with no working, unless the question asks to show, prove, derive, solve or work it out.
 - WHEN WORKING IS NEEDED: follow the textbook solution style, a minimal clear student solution, not too long and not too short.
 - SECONDARY-LEVEL WORKING (default when no pen code): keep the method a teacher expects to see, but skip primary-level steps. Write the derivative, antiderivative, expansion or simplification of a whole expression directly as one result line instead of differentiating or integrating term by term, then continue the main calculation to the final answer. Never skip the setup formula, a key substitution, or the final answer, so a teacher can still follow how each result was obtained.
@@ -29,16 +29,50 @@ export const COMPACT_LAYOUT_EXAMPLE = `MANDATORY DELIVERY EXAMPLE: Do not use se
 export const PURE_WORKING_EXAMPLE = `FINAL FORMAT CHECK: remove explanatory clauses from numbered working before output. Replace "Due to symmetry ... so ..." by the equation "The double integral over D of two x d A equals zero." Replace "Green's theorem states that ..." by the formula itself. Replace "The semi-axes are ..." by "a equals ... comma b equals ...". For integration questions explicitly write the bounds and differentials even when symmetry or area gives a shortcut. Drawing directions belong in Draw lines and may use drawing verbs. The question introduction remains required, once only, before Solution.`;
 
 // Repetition is a delivery invariant, not left solely to model compliance.
+// Every working line after "Solution" is spoken twice, labelled ("Line one:")
+// or not; question titles and objective answers are spoken once.
+const LABEL = /^\s*((?:Draw\s+)?Line\s+(?:\d+|[a-z]+(?:[ -][a-z]+)?))\s*:\s*(.*)$/i;
+const REPEAT = /^\s*(?:Repeat|Again,?)\b/i;
+const REPEAT_INLINE = /\b(?:Repeat|Again,?)\s+(?:draw\s+)?line\s+(?:\d+|[a-z]+(?:[ -][a-z]+)?)\s*:/i;
+const INLINE_LABEL = /([.;)])\s+(?=(?:Draw\s+)?Line\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[ -][a-z]+)?)\s*:)/gi;
+const HEADING = /^\s*(?:Q\s*\d|Question\b|Page\s+\d|Part\b|Exercise\b|\(?[a-h]\)\s|\(?(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\)\s)/i;
+const SOLUTION = /^\s*(?:Worked\s+)?Solution\b\s*[.:]?\s*/i;
+
+export function repeatDictationSteps(steps: readonly string[]): string[] {
+  let working = false;
+  return steps.map((text) => {
+    const out: string[] = [];
+    const lines = text.split("\n").flatMap((l) => l.replace(INLINE_LABEL, "$1\n").split("\n"));
+    for (const raw of lines) {
+      if (!raw.trim()) continue;
+      if (REPEAT.test(raw)) continue; // rebuilt from the first reading below
+      const m = raw.match(LABEL);
+      if (m) {
+        working = true;
+        const body = (m[2] ?? "").split(REPEAT_INLINE)[0]!.trim();
+        out.push(`${m[1]}: ${body}`, `Repeat ${m[1]!.toLowerCase()}: ${body}`);
+        continue;
+      }
+      if (SOLUTION.test(raw)) {
+        working = true;
+        const rest = raw.replace(SOLUTION, "").trim();
+        out.push("Solution.");
+        if (rest) out.push(rest, `Repeat. ${rest}`);
+        continue;
+      }
+      if (HEADING.test(raw)) {
+        working = false;
+        out.push(raw);
+        continue;
+      }
+      const line = raw.split(REPEAT_INLINE)[0]!.trim();
+      if (working) out.push(line, `Repeat. ${line}`);
+      else out.push(raw);
+    }
+    return out.join("\n").trim();
+  });
+}
+
 export function repeatDictationLines(text: string): string {
-  const LABEL = /^\s*((?:Draw\s+)?Line\s+(?:\d+|[a-z]+(?:[ -][a-z]+)?))\s*:\s*(.*)$/i;
-  const REPEAT = /^\s*(?:Repeat|Again,?)\s+(?:draw\s+)?line\s+(?:\d+|[a-z]+(?:[ -][a-z]+)?)\s*:/i;
-  const out: string[] = [];
-  for (const raw of text.split("\n")) {
-    if (REPEAT.test(raw)) continue; // rebuilt from the first reading below
-    const m = raw.match(LABEL);
-    if (!m) { out.push(raw); continue; }
-    const body = m[2].split(/\b(?:Repeat|Again,?)\s+(?:draw\s+)?line\s+(?:\d+|[a-z]+(?:[ -][a-z]+)?)\s*:/i)[0].trim();
-    out.push(`${m[1]}: ${body}`, `Repeat ${m[1].toLowerCase()}: ${body}`);
-  }
-  return out.join("\n").trim();
+  return repeatDictationSteps([text])[0] ?? "";
 }

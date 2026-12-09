@@ -16,17 +16,35 @@ export function validatePhotoQuestions(value: unknown, pageCount: number): Photo
   return questions;
 }
 
-// Stop at a failed question: the caller retains it and the remaining work for retry.
+// Solve in order. With onFail, a failed question is reported and skipped so the
+// batch never stops; without it the error stops the batch (kept for retry).
+export const REPLACED = "replaced by a newer photo";
 export async function solvePhotoQuestions<T>(
   questions: readonly PhotoQuestion[],
   solve: (question: PhotoQuestion, index: number) => Promise<T>,
   ready: (answer: T, question: PhotoQuestion, index: number) => void,
+  onFail?: (error: unknown, question: PhotoQuestion, index: number) => void,
 ): Promise<void> {
   for (const [index, question] of questions.entries()) {
-    const answer = await solve(question, index);
+    let answer: T;
+    try { answer = await solve(question, index); } catch (e) {
+      if (!onFail || String((e as Error)?.message ?? e).includes(REPLACED)) throw e;
+      onFail(e, question, index);
+      continue;
+    }
     ready(answer, question, index);
   }
 }
+
+export function skippedPageAnnouncement(page: number, pageCount: number): string {
+  return page < pageCount
+    ? `Page ${page} could not be read. Please retake it. Moving to page ${page + 1}.`
+    : `Page ${page} could not be read. Please retake it.`;
+}
+export function skippedQuestionAnnouncement(label: string, last: boolean): string {
+  return `${label} could not be solved.${last ? "" : " Moving on."}`;
+}
+
 // Phone networks drop requests (iOS reports "Load failed"). Retry those
 // automatically so a short signal gap never stops a batch; real answer errors
 // are not retried.

@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeImage, inventoryPhotoQuestions } from "@/lib/analyze.functions";
-import { choosePiJob, newBatchAnnouncement, solvePhotoQuestions, withNetworkRetry, type PhotoQuestion, type PiPhoto } from "@/lib/photo-batch";
+import { choosePiJob, newBatchAnnouncement, REPLACED, skippedPageAnnouncement, skippedQuestionAnnouncement, solvePhotoQuestions, withNetworkRetry, type PhotoQuestion, type PiPhoto } from "@/lib/photo-batch";
 import { useTtsQueue } from "@/hooks/use-tts-queue";
 import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
@@ -489,7 +489,7 @@ function Index() {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [batchCamera, setBatchCamera] = useState(false);
   const [batchProgress, setBatchProgress] = useState<{ done: number; total: number; pages: number } | null>(null);
-  const batchWorkRef = useRef<{ images: string[]; questions: PhotoQuestion[]; pagesRead: number; next: number; context: string; toPi: boolean; speech: string[]; announced?: boolean } | null>(null);
+  const batchWorkRef = useRef<{ images: string[]; questions: PhotoQuestion[]; pagesRead: number; next: number; context: string; toPi: boolean; speech: string[]; announced?: boolean; skipped: string[] } | null>(null);
   const [batchFailed, setBatchFailed] = useState(false);
   const pickTokenRef = useRef(0);
   // Warm the first voice lines while the camera is open, so the announcement
@@ -530,12 +530,19 @@ function Index() {
           const image = work.images[page - 1];
           if (page > 1) deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [`Page ${page - 1} is finished. Next, page ${page} of ${pageCount}. Solving now.`] });
           setStatus(`Reading page ${page} of ${pageCount}…`);
-          const result = await withNetworkRetry(() => inventoryQuestions({ data: { images_b64: image ? [image] : [] } }), { onRetry });
+          // A page that cannot be read is announced and skipped; the batch never stops on it.
+          let result: { questions: PhotoQuestion[]; failed?: boolean } = { questions: [], failed: true };
+          try {
+            if (image) result = await withNetworkRetry(() => inventoryQuestions({ data: { images_b64: [image] } }), { onRetry });
+          } catch (e) {
+            console.error(`page ${page} read failed`, e);
+          }
           if (stale()) return;
           const found = result.questions.map((q) => ({ ...q, label: pageCount > 1 ? `Page ${page}, ${q.label}` : q.label, pages: [page] }));
           work.pagesRead = page;
           if (!found.length) {
-            deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [`Page ${page}. No question could be read on this page. Please retake it.`] });
+            work.skipped.push(`page ${page}`);
+            deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [result.failed ? skippedPageAnnouncement(page, pageCount) : `Page ${page}. No question could be read on this page. Please retake it.`] });
             continue;
           }
           work.questions.push(...found);
@@ -544,7 +551,7 @@ function Index() {
         setBatchProgress({ done: work.next, total: questions.length, pages: pageCount });
         const offset = work.next;
         await solvePhotoQuestions(questions.slice(offset), async (question, index) => {
-          if (stale()) throw new Error("replaced by a newer photo");
+          if (stale()) throw new Error(REPLACED);
           setStatus(`Solving ${question.label} (${offset + index + 1} of ${questions.length} so far)…`);
           if (!work.toPi && offset === 0 && index === 0) tts.announce("Still solving. The first answer is almost ready.");
           const images = question.pages.flatMap((p) => { const img = work.images[p - 1]; return img ? [img] : []; });
@@ -554,7 +561,7 @@ function Index() {
             contextText: work.context,
             model: "deepseek",
           } }), { onRetry });
-          if (stale()) throw new Error("replaced by a newer photo");
+          if (stale()) throw new Error(REPLACED);
           if (!result.steps.length) throw new Error(`${question.label} did not return an answer.`);
           return result;
         }, (out, question, index) => {
@@ -564,6 +571,14 @@ function Index() {
           hasPriorResultRef.current = true;
           setExtracted(out.extractedText ?? "");
           setUsedModel(out.modelUsed);
+          setBatchProgress({ done: work.next, total: questions.length, pages: pageCount });
+        }, (e, question, index) => {
+          if (stale()) return;
+          console.error(`${question.label} failed`, e);
+          work.next = offset + index + 1;
+          work.skipped.push(question.label);
+          const last = work.next >= questions.length && work.pagesRead >= pageCount;
+          deliver({ id: crypto.randomUUID(), title: question.label, steps: [skippedQuestionAnnouncement(question.label, last)] });
           setBatchProgress({ done: work.next, total: questions.length, pages: pageCount });
         });
       }
@@ -575,7 +590,9 @@ function Index() {
         }));
         if (!response.ok) throw new Error("Answers are ready but could not be sent to the Pi.");
       }
-      setStatus(work.toPi ? "All answers sent to your Pi." : `All ${work.questions.length} answers from ${pageCount} pages are ready. Listening in question order.`);
+      const skippedNote = work.skipped.length ? ` Not solved, please retake: ${work.skipped.join(", ")}.` : "";
+      if (work.skipped.length && !work.toPi) deliver({ id: crypto.randomUUID(), title: "Finished", steps: [`All pages done. Please retake: ${work.skipped.join(", ")}.`] });
+      setStatus((work.toPi ? "All answers sent to your Pi." : `All ${work.questions.length} answers from ${pageCount} pages are ready. Listening in question order.`) + skippedNote);
       finished = true;
       batchWorkRef.current = null;
     } catch (e) {
@@ -610,7 +627,7 @@ function Index() {
       const images: string[] = [];
       for (const file of files) images.push(await fileToBase64(file));
       if (myPick !== pickTokenRef.current) return;
-      batchWorkRef.current = { images, questions: [], pagesRead: 0, next: 0, context: contextRef.current, toPi: sendToPiRef.current, speech: [], announced };
+      batchWorkRef.current = { images, questions: [], pagesRead: 0, next: 0, context: contextRef.current, toPi: sendToPiRef.current, speech: [], announced, skipped: [] };
       await runPhotoBatch();
     } catch (e) {
       if (myPick !== pickTokenRef.current) return;

@@ -54,3 +54,22 @@ describe("network drops during solving", () => {
     expect(calls).toBe(1);
   });
 });
+
+import { REPLACED, skippedPageAnnouncement } from "./photo-batch";
+describe("a failed question never stops the batch", () => {
+  it("pages 1, 3 and 4 are solved when page 2's question fails", async () => {
+    const qs = [1, 2, 3, 4].map((p) => ({ label: `Page ${p}, Question 1`, text: "q", pages: [p] }));
+    const solved: string[] = []; const skipped: string[] = [];
+    await solvePhotoQuestions(qs, async (q) => { if (q.pages[0] === 2) throw new Error("bad reply"); return q.label; },
+      (a) => solved.push(a), (_e, q) => skipped.push(q.label));
+    expect(solved).toEqual(["Page 1, Question 1", "Page 3, Question 1", "Page 4, Question 1"]);
+    expect(skipped).toEqual(["Page 2, Question 1"]);
+  });
+  it("a newer photo still stops the old batch", async () => {
+    const qs = [{ label: "Q1", text: "q", pages: [1] }];
+    await expect(solvePhotoQuestions(qs, async () => { throw new Error(REPLACED); }, () => {}, () => {})).rejects.toThrow(REPLACED);
+  });
+  it("an unreadable page announces moving to the next page", () => {
+    expect(skippedPageAnnouncement(2, 4)).toBe("Page 2 could not be read. Please retake it. Moving to page 3.");
+  });
+});

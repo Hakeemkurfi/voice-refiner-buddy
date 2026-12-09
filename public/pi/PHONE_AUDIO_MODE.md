@@ -212,3 +212,21 @@ curl -sS -X POST --data-binary @/path/to/capture.jpg \
 
 In Python: `requests.post(URL, params={"device_id": DEV}, data=open(p,"rb").read(), headers={"Content-Type":"image/jpeg","X-Axon-Pi-Key":KEY}, timeout=(10,60))`.
 Max 15 MB. Do not call /api/public/ask and do not speak on the Pi in this mode. The phone must be paired (6-digit code) and the user taps **Use Pi camera** once; a newer photo replaces the one in progress.
+
+## Pi camera mode: repeat buttons (phone plays the voice)
+
+While the phone has **Use Pi camera** on, a Pi button can control the phone's voice.
+Send ONE request per button press (same Pi key, nothing else changes):
+
+```
+curl -sS -X POST -H "Content-Type: application/json" -H "X-Axon-Pi-Key: $AXON_PI_KEY" \
+  -d '{"type":"command","device_id":"axon-reader-001","action":"repeat"}' \
+  https://axondynamics.lovable.app/api/public/pi-answer
+```
+
+Actions:
+- `repeat` - stop and replay the CURRENT question from its first line.
+- `prev_question` - go back to the start of the PREVIOUS question.
+- `prev` - rewind 10 seconds. `next` - skip to the next question.
+
+Reply `{"ok":true}`. The phone reacts within about 2 seconds; presses older than the command age limit are ignored.

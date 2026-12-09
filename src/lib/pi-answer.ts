@@ -34,7 +34,7 @@ export const piPostSchema = z.discriminatedUnion("type", [
     capture_token: z.string().min(16).max(128),
     error: z.string().max(300),
   }),
-  z.object({ type: z.literal("command"), device_id: deviceIdSchema, action: z.enum(["prev", "next"]), question_id: z.string().uuid().optional() }),
+  z.object({ type: z.literal("command"), device_id: deviceIdSchema, action: z.enum(["prev", "next", "repeat", "prev_question"]), question_id: z.string().uuid().optional() }),
   z.object({ type: z.literal("pair_code"), device_id: deviceIdSchema }),
 ]);
 

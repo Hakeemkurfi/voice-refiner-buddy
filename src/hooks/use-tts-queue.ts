@@ -429,6 +429,22 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     setTimeout(() => playFrom(p.itemIdx, p.stepIdx), 80);
   }, [findFlatIdx, stop, playFrom]);
 
+  // Restart the current question from its first line (Pi "repeat" button).
+  const repeatQuestion = useCallback(() => {
+    const ii = currentItemIdxRef.current;
+    if (!flatRef.current.some((f) => f.itemIdx === ii)) return;
+    stop();
+    setTimeout(() => playFrom(ii, 0), 80);
+  }, [stop, playFrom]);
+
+  // Go back to the start of the previous question (Pi "previous" button).
+  const prevQuestion = useCallback(() => {
+    const ii = Math.max(0, currentItemIdxRef.current - 1);
+    if (!flatRef.current.some((f) => f.itemIdx === ii)) return;
+    stop();
+    setTimeout(() => playFrom(ii, 0), 80);
+  }, [stop, playFrom]);
+
   const replay = useCallback(() => {
     const ii = currentItemIdxRef.current;
     const si = stepIdxRef.current;
@@ -504,6 +520,8 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     next,
     prev,
     replay,
+    repeatQuestion,
+    prevQuestion,
     stop,
     pauseResume,
   };

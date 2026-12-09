@@ -666,6 +666,35 @@ function Index() {
     return () => window.removeEventListener("pointerdown", unlock);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Pi button commands while in Pi camera mode: repeat / previous question.
+  const ttsRef = useRef(tts);
+  ttsRef.current = tts;
+  useEffect(() => {
+    if (!piCamera) return;
+    let alive = true;
+    let cmdAfter: number | null = null;
+    const poll = async () => {
+      const token = localStorage.getItem("axon-phone-token");
+      if (!token) return;
+      try {
+        const r = await fetch(`/api/public/pi-answer?after=999999999&cmd_after=${cmdAfter ?? 0}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
+        if (!r.ok || !alive) return;
+        const d = (await r.json()) as { commands: { action: string }[]; cmd_cursor: number };
+        const first = cmdAfter === null;
+        cmdAfter = d.cmd_cursor;
+        if (first) return; // ignore button presses from before
+        for (const c of d.commands) {
+          if (c.action === "repeat") ttsRef.current.repeatQuestion();
+          else if (c.action === "prev_question") ttsRef.current.prevQuestion();
+          else if (c.action === "prev") ttsRef.current.prev();
+          else if (c.action === "next") ttsRef.current.next();
+        }
+      } catch { /* try again next tick */ }
+    };
+    void poll();
+    const t = setInterval(() => { void poll(); }, 1500);
+    return () => { alive = false; clearInterval(t); };
+  }, [piCamera]);
   useEffect(() => {
     if (!piCamera) return;
     let alive = true;

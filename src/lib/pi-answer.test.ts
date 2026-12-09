@@ -37,3 +37,10 @@ describe("limits", () => {
     expect(constantTimeEqual("abc", "abd")).toBe(false);
   });
 });
+
+it("Pi repeat and previous-question commands are accepted", () => {
+  for (const action of ["repeat", "prev_question"]) {
+    expect(piPostSchema.safeParse({ type: "command", device_id: "axon-reader-001", action }).success).toBe(true);
+  }
+  expect(piPostSchema.safeParse({ type: "command", device_id: "axon-reader-001", action: "explode" }).success).toBe(false);
+});

@@ -47,3 +47,24 @@ export async function withNetworkRetry<T>(
     }
   }
 }
+// Pi camera: decide which photos the phone should solve next. Only a confirmed
+// batch ("done" marker) or a single photo starts a job; the newest one wins.
+export type PiPhoto = { id: number; batch: string | null; page: number; done: number | null };
+export function choosePiJob(list: readonly PiPhoto[]): { pick: PiPhoto[]; seenTo: number; batch: string | null } | { waiting: number } {
+  const marker = [...list].reverse().find((p) => p.done !== null);
+  const singles = list.filter((p) => p.batch === null);
+  const lastSingle = singles[singles.length - 1];
+  if (marker && (!lastSingle || marker.id > lastSingle.id)) {
+    const pick = list.filter((p) => p.batch === marker.batch && p.done === null && p.id < marker.id).sort((a, b) => a.page - b.page);
+    return { pick, seenTo: marker.id, batch: marker.batch };
+  }
+  if (lastSingle) return { pick: [lastSingle], seenTo: lastSingle.id, batch: null };
+  return { waiting: list.filter((p) => p.batch !== null && p.done === null).length };
+}
+export function newBatchAnnouncement(pages: number, cancelled: boolean, missing: readonly number[]): string {
+  const parts = [`New batch received. ${pages} page${pages === 1 ? "" : "s"}.`];
+  if (cancelled) parts.push("Previous batch cancelled.");
+  for (const m of missing) parts.push(`Page ${m} could not be received. Please retake it.`);
+  parts.push("Solving now.");
+  return parts.join(" ");
+}

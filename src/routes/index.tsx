@@ -635,6 +635,7 @@ function Index() {
     }
     piCameraRef.current = on;
     setPiCamera(on);
+    localStorage.setItem("axon-pi-camera", on ? "1" : "0");
     if (on) {
       // Inside the tap: unlock sound and keep it alive with silence while waiting.
       void prepareAudio();
@@ -650,6 +651,21 @@ function Index() {
       setPiInfo("Pi camera is off.");
     }
   };
+  // Stay ON across reloads until the user taps Stop. Phones need one touch to allow sound.
+  useEffect(() => {
+    if (localStorage.getItem("axon-pi-camera") !== "1" || !localStorage.getItem("axon-phone-token")) return;
+    piCameraRef.current = true;
+    setPiCamera(true);
+    setPiInfo("Pi camera ON (remembered). Tap anywhere once to allow sound.");
+    const unlock = () => {
+      if (!piCameraRef.current) return;
+      void prepareAudio();
+      tts.setHold(true, false);
+    };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (!piCamera) return;
     let alive = true;

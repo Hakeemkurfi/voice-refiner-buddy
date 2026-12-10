@@ -20,4 +20,4 @@
 - [x] Solve Pi camera batches on the server page by page; phone only plays finished answers.
 - [x] Voice never freezes mid-answer (download timeout + line watchdog) on both phone players.
 - [ ] Live check of the server step chain on the published site — needs publishing.
-- [ ] Phone "Take several pages"/upload batches still solved by the phone — waiting on owner's choice.
+- [x] Phone batches from a paired phone solved on the server too.

@@ -15,6 +15,7 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
 import { Route as ApiPublicEventRouteImport } from './routes/api/public/event'
 import { Route as ApiPublicNeuroRouteImport } from './routes/api/public/neuro'
+import { Route as ApiPublicPhonePagesRouteImport } from './routes/api/public/phone-pages'
 import { Route as ApiPublicPiAnswerRouteImport } from './routes/api/public/pi-answer'
 import { Route as ApiPublicPiJobRouteImport } from './routes/api/public/pi-job'
 import { Route as ApiPublicPiJobStepRouteImport } from './routes/api/public/pi-job-step'
@@ -53,6 +54,11 @@ const ApiPublicEventRoute = ApiPublicEventRouteImport.update({
 const ApiPublicNeuroRoute = ApiPublicNeuroRouteImport.update({
   id: '/api/public/neuro',
   path: '/api/public/neuro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPhonePagesRoute = ApiPublicPhonePagesRouteImport.update({
+  id: '/api/public/phone-pages',
+  path: '/api/public/phone-pages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPiAnswerRoute = ApiPublicPiAnswerRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
+  '/api/public/phone-pages': typeof ApiPublicPhonePagesRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
   '/api/public/pi-job': typeof ApiPublicPiJobRoute
   '/api/public/pi-job-step': typeof ApiPublicPiJobStepRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
+  '/api/public/phone-pages': typeof ApiPublicPhonePagesRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
   '/api/public/pi-job': typeof ApiPublicPiJobRoute
   '/api/public/pi-job-step': typeof ApiPublicPiJobStepRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
+  '/api/public/phone-pages': typeof ApiPublicPhonePagesRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
   '/api/public/pi-job': typeof ApiPublicPiJobRoute
   '/api/public/pi-job-step': typeof ApiPublicPiJobStepRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/api/public/ask'
     | '/api/public/event'
     | '/api/public/neuro'
+    | '/api/public/phone-pages'
     | '/api/public/pi-answer'
     | '/api/public/pi-job'
     | '/api/public/pi-job-step'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/api/public/ask'
     | '/api/public/event'
     | '/api/public/neuro'
+    | '/api/public/phone-pages'
     | '/api/public/pi-answer'
     | '/api/public/pi-job'
     | '/api/public/pi-job-step'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/api/public/ask'
     | '/api/public/event'
     | '/api/public/neuro'
+    | '/api/public/phone-pages'
     | '/api/public/pi-answer'
     | '/api/public/pi-job'
     | '/api/public/pi-job-step'
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   ApiPublicAskRoute: typeof ApiPublicAskRoute
   ApiPublicEventRoute: typeof ApiPublicEventRoute
   ApiPublicNeuroRoute: typeof ApiPublicNeuroRoute
+  ApiPublicPhonePagesRoute: typeof ApiPublicPhonePagesRoute
   ApiPublicPiAnswerRoute: typeof ApiPublicPiAnswerRoute
   ApiPublicPiJobRoute: typeof ApiPublicPiJobRoute
   ApiPublicPiJobStepRoute: typeof ApiPublicPiJobStepRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/neuro'
       fullPath: '/api/public/neuro'
       preLoaderRoute: typeof ApiPublicNeuroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/phone-pages': {
+      id: '/api/public/phone-pages'
+      path: '/api/public/phone-pages'
+      fullPath: '/api/public/phone-pages'
+      preLoaderRoute: typeof ApiPublicPhonePagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/pi-answer': {
@@ -342,6 +362,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAskRoute: ApiPublicAskRoute,
   ApiPublicEventRoute: ApiPublicEventRoute,
   ApiPublicNeuroRoute: ApiPublicNeuroRoute,
+  ApiPublicPhonePagesRoute: ApiPublicPhonePagesRoute,
   ApiPublicPiAnswerRoute: ApiPublicPiAnswerRoute,
   ApiPublicPiJobRoute: ApiPublicPiJobRoute,
   ApiPublicPiJobStepRoute: ApiPublicPiJobStepRoute,

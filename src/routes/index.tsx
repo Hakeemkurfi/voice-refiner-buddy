@@ -634,6 +634,32 @@ function Index() {
       const images: string[] = [];
       for (const file of files) images.push(await fileToBase64(file));
       if (myPick !== pickTokenRef.current) return;
+      // Paired phone: the server solves page by page, so locking the phone is safe.
+      const token = localStorage.getItem("axon-phone-token");
+      if (token) {
+        try {
+          setStatus(`Sending ${images.length} page${images.length === 1 ? "" : "s"} to Axon…`);
+          const batch = `ph${Date.now()}`;
+          for (const [i, b64] of images.entries()) {
+            const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+            const r = await withNetworkRetry(() => fetch(`/api/public/phone-pages?batch=${batch}&page=${i + 1}`, { method: "POST", headers: { "Content-Type": "image/jpeg", "X-Axon-Device-Token": token }, body: bytes, signal: AbortSignal.timeout(30000) }));
+            if (!r.ok) throw new Error(`page ${i + 1} not accepted`);
+            if (myPick !== pickTokenRef.current) return;
+          }
+          const r = await withNetworkRetry(() => fetch(`/api/public/phone-pages?batch=${batch}&done=${images.length}`, { method: "POST", headers: { "X-Axon-Device-Token": token }, signal: AbortSignal.timeout(20000) }));
+          const d = (await r.json()) as { job_id?: number };
+          if (!r.ok || !d.job_id) throw new Error("job not started");
+          if (myPick !== pickTokenRef.current) return;
+          phoneJobIdRef.current = d.job_id;
+          piJobSeenRef.current = d.job_id - 1;
+          piJobRef.current = null;
+          setPhoneJob(true);
+          setStatus("Axon is solving page by page. You can lock the phone.");
+          return;
+        } catch (e) {
+          console.warn("server batch unavailable, solving on the phone:", e);
+        }
+      }
       batchWorkRef.current = { images, questions: [], pagesRead: 0, next: 0, context: contextRef.current, toPi: sendToPiRef.current, speech: [], announced, skipped: [] };
       await runPhotoBatch();
     } catch (e) {
@@ -649,6 +675,8 @@ function Index() {
   const [piInfo, setPiInfo] = useState("");
   const piGotRef = useRef("");
   const piJobSeenRef = useRef<number | null>(null);
+  const phoneJobIdRef = useRef(0);
+  const [phoneJob, setPhoneJob] = useState(false);
   const piJobRef = useRef<{ id: number; pages: number; delivered: Set<number>; speech: string[]; finished: boolean; toPi: boolean } | null>(null);
   // Show the batch's photos (original bytes) without delaying any answer.
   const loadJobPhotos = async (ids: number[], token: string) => {
@@ -732,7 +760,7 @@ function Index() {
     return () => { alive = false; clearInterval(t); };
   }, [piCamera]);
   useEffect(() => {
-    if (!piCamera) return;
+    if (!piCamera && !phoneJob) return;
     let alive = true;
     let inFlight = false;
     let woke = false;
@@ -784,7 +812,7 @@ function Index() {
           tts.setHold(true);
         }
         if (woke) { woke = false; }
-        void loadJobPhotos(job.photo_ids.filter((id) => id > 0), token);
+        if (job.id !== phoneJobIdRef.current) void loadJobPhotos(job.photo_ids.filter((id) => id > 0), token);
       }
       const cur = piJobRef.current;
       if (!job || !cur || job.id !== cur.id) {
@@ -813,7 +841,8 @@ function Index() {
         if (cur.toPi && cur.speech.length) {
           await withNetworkRetry(() => fetch("/api/public/pi-say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: cur.speech.join("\n\n") }) })).catch(() => setError("Answers are ready but could not be sent to the Pi."));
         }
-        if (!cur.toPi) tts.setHold(true, false);
+        if (!cur.toPi) { if (piCameraRef.current) tts.setHold(true, false); else tts.setHold(false); }
+        if (cur.id === phoneJobIdRef.current) { setBatchBusy(false); if (!piCameraRef.current) setPhoneJob(false); }
         setStatus(`All ${answered} answers from ${cur.pages} page${cur.pages === 1 ? "" : "s"} are ready.${skipped.length ? ` Not solved, please retake: ${skipped.join(", ")}.` : ""}`);
         setPiInfo(`Pi camera ON. Batch received at ${piGotRef.current} is finished. Ready for the next capture.`);
         return;
@@ -840,7 +869,7 @@ function Index() {
     document.addEventListener("visibilitychange", wake);
     window.addEventListener("focus", wake);
     return () => { alive = false; clearInterval(t); ttsRef.current.setIdleTick(null); document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); };
-  }, [piCamera]);
+  }, [piCamera, phoneJob]);
   // Class notes are used by the server when it solves Pi batches.
   useEffect(() => {
     if (!piCamera) return;

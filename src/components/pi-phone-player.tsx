@@ -60,6 +60,7 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
   const cursorRef = useRef<number | null>(null);
   const cmdCursorRef = useRef(0);
   const pollingRef = useRef(false);
+  const failsRef = useRef(0); // one dropped check (phone locked) is not an outage
   const cmdPrimedRef = useRef(false);
 
   useEffect(() => {
@@ -209,6 +210,7 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
           headers: { "X-Axon-Device-Token": token },
           cache: "no-store",
         });
+        failsRef.current = 0;
         if (res.status === 401) {
           localStorage.removeItem(TOKEN_KEY);
           setToken(null);
@@ -269,8 +271,10 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
         stopAll();
         setStatus("New photo taken. Waiting for its answer...");
       }
+      failsRef.current = 0;
     } catch {
-      setStatus("Can't reach Axon right now. Retrying...");
+      failsRef.current += 1;
+      if (failsRef.current >= 2) setStatus("Can't reach Axon right now. Retrying...");
     } finally {
       pollingRef.current = false;
     }

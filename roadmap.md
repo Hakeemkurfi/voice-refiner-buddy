@@ -1,4 +1,6 @@
 # Exam preparation
+- [x] Approved reliability audit: connection warning, wake catch-up, 45-second primary deadline, completed-batch protection, credit errors and readiness test.
+- [ ] Pi reliability inspection and real locked-iPhone/four-page trial — requires the owner's Pi assistant and hardware.
 - [x] Show and save latest submitted phone photos; further reduce narrated working without changing correctness or pen codes.
 - [x] Preserve the uploaded calculus sheet with checked English reference passages.
 - [x] Apply precise matrix, graph, formula and repeated-line dictation to Pi and web answers.

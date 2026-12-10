@@ -1,3 +1,4 @@
+import { creditError, CREDIT_WARNING } from "@/lib/reliability";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PHONE_VOICE_RATE } from "@/lib/photo-batch";
 
@@ -112,12 +113,13 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ text, voice, speed: rate }),
             });
-            if (!res.ok) throw new Error(`tts ${res.status}`);
+            if (!res.ok) { const detail = await res.text(); throw new Error(creditError(detail) ? CREDIT_WARNING : `tts ${res.status}`); }
             const blob = await res.blob();
             if (blob.size < 200) throw new Error("empty voice clip");
             return blob;
           } catch (e) {
             lastErr = e;
+            if (creditError(e)) throw e;
             await new Promise((r) => setTimeout(r, 600 * (i + 1)));
           }
         }
@@ -234,7 +236,18 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
             fallbackToSpeech();
           }
         })
-        .catch(() => {
+        .catch((error) => {
+          if (creditError(error) && myToken === tokenRef.current && "speechSynthesis" in window) {
+            const warning = new SpeechSynthesisUtterance(CREDIT_WARNING);
+            warning.lang = "en-US";
+            warning.rate = rate;
+            warning.onend = () => fallbackToSpeech();
+            warning.onerror = () => fallbackToSpeech();
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(warning);
+            pendingRef.current = false;
+            return;
+          }
           if (myToken === tokenRef.current) pendingRef.current = false;
           // A temporary voice-service failure must not disable backend audio
           // for every later line. Try the good voice again on the next step.
@@ -527,7 +540,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
   };
 }
 
-function silentWav(seconds: number): Blob {
+export function silentWav(seconds: number): Blob {
   const rate = 8000;
   const n = Math.floor(rate * seconds);
   const buf = new ArrayBuffer(44 + n * 2);

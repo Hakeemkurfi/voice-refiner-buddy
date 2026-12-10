@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { COMPACT_LAYOUT_EXAMPLE, MATH_DICTATION_RULES, PURE_WORKING_EXAMPLE, repeatDictationSteps } from "./math-dictation";
 import { validatePhotoQuestions, type PhotoQuestion } from "./photo-batch";
+import { primaryAiSignal, creditError, CREDIT_WARNING } from "./reliability";
 
 const Input = z.object({
   image_b64: z.string().min(0).optional(),
@@ -297,7 +298,7 @@ async function callOpenAIViaGateway(
 
   if (!res.ok) {
     const txt = await res.text().catch(() => "");
-    throw new Error(`OpenAI gateway HTTP ${res.status}: ${txt.slice(0, 300)}`);
+    throw new Error(creditError(`HTTP ${res.status}: ${txt}`) ? CREDIT_WARNING : `AI service unavailable (HTTP ${res.status}). Please retry.`);
   }
   const json = (await res.json()) as {
     choices?: { message?: { content?: string } }[];
@@ -400,12 +401,13 @@ async function callDeepSeekVision(
     })),
   ];
 
+  const deadline = primaryAiSignal();
   let lastError = "DeepSeek vision failed.";
   for (const model of deepseekVisionModels()) {
     const res = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(120000),
+      signal: deadline,
       body: JSON.stringify({
         model,
         messages: [
@@ -420,13 +422,13 @@ async function callDeepSeekVision(
       lastError = `DeepSeek ${model}: ${(error as Error).message}`;
       return null;
     });
-    if (!res) continue;
+    if (!res) { if (deadline.aborted) throw new Error("Primary AI timed out; trying backup."); continue; }
 
     if (!res.ok) {
       const txt = await res.text().catch(() => "");
       lastError = `DeepSeek ${model} HTTP ${res.status}: ${txt.slice(0, 200)}`;
       if (res.status === 401) throw new Error("Invalid DEEPSEEK_API_KEY. Update it in project secrets.");
-      if (res.status === 402) throw new Error("DeepSeek account out of credits. Top up at platform.deepseek.com.");
+      if (res.status === 402) throw new Error(CREDIT_WARNING);
       continue; // model may not exist / not accept images → try the next one
     }
 
@@ -448,6 +450,7 @@ async function solveWithDeepSeek(
   apiKey: string,
   resourceContext?: string,
 ): Promise<Parsed> {
+  const deadline = primaryAiSignal();
   const userContent =
     `Extracted page text:\n---\n${extractedText.trim()}\n---` +
     (resourceContext?.trim()
@@ -472,7 +475,7 @@ async function solveWithDeepSeek(
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
-    signal: AbortSignal.timeout(90000),
+    signal: deadline,
     body: JSON.stringify(body),
   }).catch((error) => {
     throw new Error(`DeepSeek request failed: ${(error as Error).message}`);
@@ -484,7 +487,7 @@ async function solveWithDeepSeek(
       throw new Error("Invalid DEEPSEEK_API_KEY. Update it in project secrets.");
     }
     if (res.status === 402) {
-      throw new Error("DeepSeek account out of credits. Top up at platform.deepseek.com.");
+      throw new Error(CREDIT_WARNING);
     }
     if (res.status === 429) {
       throw new Error("DeepSeek rate limit hit. Please retry in a few seconds.");
@@ -501,7 +504,7 @@ async function solveWithDeepSeek(
     const more = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(90000),
+      signal: deadline,
       body: JSON.stringify({
         ...body,
         response_format: undefined,
@@ -572,6 +575,7 @@ export const inventoryPhotoQuestions = createServerFn({ method: "POST" })
     if (deepseekKey) tries.push(() => callDeepSeekVision(data.images_b64, deepseekKey, instruction, "Inventory all supplied document pages. Return the JSON questions array."));
     else if (geminiKey) tries.push(() => callGemini("flash", { images_b64: data.images_b64, contextText: instruction }, geminiKey, instruction));
     let lastError = "";
+    let exhaustedCredits = false;
     for (const run of tries) {
       try {
         const parsed = await run();
@@ -580,10 +584,11 @@ export const inventoryPhotoQuestions = createServerFn({ method: "POST" })
         return { questions: validatePhotoQuestions(parsed?.questions, data.images_b64.length), failed: false };
       } catch (error) {
         lastError = (error as Error)?.message ?? String(error);
+        exhaustedCredits ||= creditError(error);
       }
     }
     console.error("inventory failed after retries:", lastError.slice(0, 300));
-    return { questions: [] as ReturnType<typeof validatePhotoQuestions>, failed: true };
+    return { questions: [] as ReturnType<typeof validatePhotoQuestions>, failed: true, creditWarning: exhaustedCredits ? CREDIT_WARNING : null };
   });
 
 export const analyzeImage = createServerFn({ method: "POST" })
@@ -672,6 +677,7 @@ export const analyzeImage = createServerFn({ method: "POST" })
 
     // ── DEEPSEEK PRIMARY PIPELINE ─────────────────────────────────────────────
     // VISION (DeepSeek → Gemini OCR fallback) → RAG → DeepSeek reasoning
+    let primaryCreditFailure = false;
     if (deepseekKey && mode !== "flash" && mode !== "pro") {
       try {
         const askText =
@@ -729,10 +735,12 @@ export const analyzeImage = createServerFn({ method: "POST" })
         );
       } catch (e) {
         // Never fail: fall through to the Gemini / Lovable AI path.
+        primaryCreditFailure = creditError(e);
         console.warn("DeepSeek pipeline failed:", (e as Error).message);
       }
     }
 
+    try {
     // Fallback providers also get resource context when a question is supplied.
     let fallbackSources: SourceRef[] = [];
     const resourceSeed = data.batchQuestion ?? data.question;
@@ -780,6 +788,10 @@ export const analyzeImage = createServerFn({ method: "POST" })
     }
 
     return finalize(result, used, escalated, framesUsed, fallbackSources);
+    } catch (error) {
+      if (primaryCreditFailure || creditError(error)) throw new Error(CREDIT_WARNING);
+      throw error;
+    }
   });
 
 function finalize(
@@ -808,3 +820,29 @@ function finalize(
   };
 }
 
+
+
+export const testAxonAi = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ token: z.string().min(32).max(128) }).parse(input))
+  .handler(async ({ data }) => {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data.token));
+    const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: device, error } = await supabaseAdmin.from("pi_devices").select("device_id").eq("token_hash", hash).maybeSingle();
+    if (error || !device) return { ok: false, message: "Pairing check failed. Pair this phone again." };
+    const deepseekKey = process.env["DEEPSEEK_API_KEY"];
+    const geminiKey = process.env["GEMINI_API_KEY"];
+    const lovableKey = process.env["LOVABLE_API_KEY"];
+    let parsed: Parsed | null = null;
+    let primaryError: unknown;
+    try {
+      if (deepseekKey) parsed = await solveWithDeepSeek("What is 1 plus 1? Give only the answer.", undefined, deepseekKey);
+    } catch (error) { primaryError = error; }
+    try {
+      if (!parsed?.steps?.length) parsed = (await callWithFallback("flash", { images_b64: [], contextText: "What is 1 plus 1? Give only the answer." }, geminiKey, lovableKey)).parsed;
+      const valid = /\b(?:2|two)\b/i.test(parsed.steps?.join(" ") ?? "");
+      return { ok: valid, message: valid ? "AI check passed." : "AI check failed: the test answer was not correct." };
+    } catch (error) {
+      return { ok: false, message: creditError(error) || creditError(primaryError) ? CREDIT_WARNING : "AI check failed. Please retry before relying on Axon." };
+    }
+  });

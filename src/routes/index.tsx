@@ -8,6 +8,8 @@ import { useTtsQueue } from "@/hooks/use-tts-queue";
 import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
 import { RecentPhotos } from "@/components/recent-photos";
+import { AxonReadiness } from "@/components/axon-readiness";
+import { connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -442,7 +444,7 @@ function Index() {
       return;
     }
     tts.speakNow("Audio is ready. I will speak when a picture arrives.");
-    setStatus("Audio is enabled. Photo answers will start speaking automatically, even after the screen locks.");
+    setStatus("Audio is enabled. Photo answers will start speaking automatically while Safari remains active. Locked-phone delivery is not guaranteed.");
   };
 
   useEffect(() => {
@@ -531,7 +533,7 @@ function Index() {
           if (page > 1) deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [`Page ${page - 1} is finished. Next, page ${page} of ${pageCount}. Solving now.`] });
           setStatus(`Reading page ${page} of ${pageCount}…`);
           // A page that cannot be read is announced and skipped; the batch never stops on it.
-          let result: { questions: PhotoQuestion[]; failed?: boolean } = { questions: [], failed: true };
+          let result: { questions: PhotoQuestion[]; failed?: boolean; creditWarning?: string | null } = { questions: [], failed: true };
           try {
             if (image) result = await withNetworkRetry(() => inventoryQuestions({ data: { images_b64: [image] } }), { onRetry });
           } catch (e) {
@@ -541,6 +543,7 @@ function Index() {
           const found = result.questions.map((q) => ({ ...q, label: pageCount > 1 ? `Page ${page}, ${q.label}` : q.label, pages: [page] }));
           work.pagesRead = page;
           if (!found.length) {
+            if (result.creditWarning) deliver({ id: crypto.randomUUID(), title: "Service warning", steps: [result.creditWarning] });
             work.skipped.push(`page ${page}`);
             deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [result.failed ? skippedPageAnnouncement(page, pageCount) : `Page ${page}. No question could be read on this page. Please retake it.`] });
             continue;
@@ -575,6 +578,7 @@ function Index() {
         }, (e, question, index) => {
           if (stale()) return;
           console.error(`${question.label} failed`, e);
+          if (creditError(e)) deliver({ id: crypto.randomUUID(), title: "Service warning", steps: [CREDIT_WARNING] });
           work.next = offset + index + 1;
           work.skipped.push(question.label);
           const last = work.next >= questions.length && work.pagesRead >= pageCount;
@@ -656,6 +660,7 @@ function Index() {
     if (on) {
       // Inside the tap: unlock sound and keep it alive with silence while waiting.
       void prepareAudio();
+      tts.prefetch(["Axon connection lost, reconnecting.", "Connected."]);
       tts.beginJob();
       tts.enqueueItem({ id: crypto.randomUUID(), title: "Pi camera", steps: ["Pi camera ready. Press capture."] });
       tts.setHold(true, false);
@@ -673,6 +678,7 @@ function Index() {
     if (localStorage.getItem("axon-pi-camera") !== "1" || !localStorage.getItem("axon-phone-token")) return;
     piCameraRef.current = true;
     setPiCamera(true);
+    tts.prefetch(["Axon connection lost, reconnecting.", "Connected."]);
     setPiInfo("Pi camera ON (remembered). Tap anywhere once to allow sound.");
     const unlock = () => {
       if (!piCameraRef.current) return;
@@ -716,18 +722,29 @@ function Index() {
     if (!piCamera) return;
     let alive = true;
     let inFlight = false;
+    let woke = false;
+    const monitor = connectionMonitor();
+    const notice = (text: string) => { if (alive) ttsRef.current.enqueueItem({ id: crypto.randomUUID(), title: "Connection", steps: [text] }); };
     const tick = async () => {
       if (inFlight) return;
       inFlight = true;
-      try { await tickOnce(); } finally { inFlight = false; }
+      try {
+        await tickOnce();
+        if (alive && monitor.connected()) notice("Connected.");
+      } catch {
+        if (alive) {
+          setPiInfo("Can’t reach Axon right now, trying again…");
+          if (monitor.failed(Date.now())) notice("Axon connection lost, reconnecting.");
+        }
+      } finally { inFlight = false; }
     };
     const tickOnce = async () => {
       const token = localStorage.getItem("axon-phone-token");
       if (!token) return;
       try {
-        const r = await fetch("/api/public/pi-photo", { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
+        const r = await fetch("/api/public/pi-photo", { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(8000) });
         if (r.status === 401) { if (alive) setPiInfo("This phone's pairing was not accepted. Pair again with a new code from your Pi."); return; }
-        if (!r.ok) { if (alive) setPiInfo("Axon is busy, trying again…"); return; }
+        if (!r.ok) throw new Error("photo check failed");
         const d = (await r.json()) as { latest: { id: number } | null };
         const id = d.latest?.id ?? 0;
         if (alive && id <= (piSeenRef.current ?? id)) setPiInfo(piGotRef.current
@@ -735,8 +752,9 @@ function Index() {
           : `Pi camera ON. Connected, waiting for your capture (checked ${new Date().toLocaleTimeString()}).`);
         if (piSeenRef.current === null) { piSeenRef.current = id; return; } // ignore photos from before
         if (!alive || id <= piSeenRef.current) return;
-        const lr = await fetch(`/api/public/pi-photo?after=${piSeenRef.current}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
-        if (!lr.ok || !alive) return;
+        const lr = await fetch(`/api/public/pi-photo?after=${piSeenRef.current}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+        if (!alive) return;
+        if (!lr.ok) throw new Error("photo list failed");
         const list = ((await lr.json()) as { photos?: PiPhoto[] }).photos ?? [];
         // Latest confirmed batch wins; pages still uploading never interrupt.
         const job = choosePiJob(list);
@@ -759,7 +777,7 @@ function Index() {
           let blob: Blob | null = null;
           for (let a = 0; a < 3 && !blob; a++) {
             try {
-              const img = await fetch(`/api/public/pi-photo?id=${p.id}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store" });
+              const img = await fetch(`/api/public/pi-photo?id=${p.id}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(8000) });
               if (img.ok) blob = await img.blob();
             } catch { /* retry */ }
             if (!blob) await new Promise((r) => setTimeout(r, 1000 * (a + 1)));
@@ -774,13 +792,17 @@ function Index() {
         }
         piGotRef.current = new Date().toLocaleTimeString();
         setPiInfo(`${files.length} photo${files.length > 1 ? "s" : ""} received from your Pi. Solving…`);
+        if (woke) { notice("Photo found, solving."); woke = false; }
         const text = job.batch !== null ? newBatchAnnouncement(job.pick.length, cancelled, missing) : undefined;
         void onPickPhotosRef.current(files, text);
-      } catch { if (alive) setPiInfo("Can't reach Axon right now, trying again…"); }
+      } catch (error) { throw error; }
     };
     void tick();
     const t = setInterval(() => { void tick(); }, 2500);
-    return () => { alive = false; clearInterval(t); };
+    const wake = () => { if (document.visibilityState !== "hidden") { woke = true; void tick(); } };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); };
   }, [piCamera]);
 
   const onPickPhoto = async (file: File | null, useProModel = false) => {
@@ -1031,7 +1053,7 @@ function Index() {
                 <p className="font-medium text-sm">Tap to enable audio on this device</p>
                 <p className="text-xs text-muted-foreground mt-1">
                   iPhone and Android block speech until you tap once. Do this every time you open the
-                  app, then lock the screen — your Bluetooth earbuds will keep working.
+                  app. Playback may continue when locked, but new photos can wait until Safari resumes.
                 </p>
               </div>
               <Button size="sm" onClick={unlockAudio}>
@@ -1040,6 +1062,8 @@ function Index() {
             </div>
           </Card>
         )}
+
+        <AxonReadiness busy={batchBusy || busy || tts.speaking} />
 
         <StudyPack />
 

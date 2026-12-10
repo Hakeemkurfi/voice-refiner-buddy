@@ -6,3 +6,5 @@
 - Phone Audio Mode relay (/api/public/pi-answer) is separate from pi-say; the server numbers captures per device and rejects stale publishes, and the shared rules live in src/lib/pi-answer.ts so tests and both sides agree.
 - Multi-photo batches inventory all pages before solving one question per request; append answers to the live voice queue without interrupting earlier answers, retaining failed work for explicit retry.
 - Pi camera mode: Pi uploads original JPEG to /api/public/pi-photo; the paired phone polls it and runs the normal phone photo flow, so solving/voice rules stay in one place.
+- Keep reliability timing and completed-batch decisions in a browser-safe tested module; reuse identical send confirmations so upload retries remain safe.
+- Readiness tests require an existing paired-device token, use the real AI/voice paths, and describe only checks that actually passed, not future reliability.

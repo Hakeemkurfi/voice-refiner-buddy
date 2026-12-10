@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { constantTimeEqual, deviceIdSchema } from "@/lib/pi-answer";
+import { completedBatchDecision } from "@/lib/reliability";
 
 // Pi camera -> phone. The Pi only captures and uploads the ORIGINAL JPEG
 // (X-Axon-Pi-Key). The paired phone (X-Axon-Device-Token) downloads it and
@@ -32,9 +33,9 @@ const BATCH_RE = /^[A-Za-z0-9_-]{1,40}$/;
 function parseBatch(path: string): { batch: string | null; page: number; done: number | null } {
   const name = path.split("/").pop() ?? "";
   const d = /^done__([A-Za-z0-9_-]+)__(\d+)$/.exec(name);
-  if (d) return { batch: d[1]!, page: 0, done: Number(d[2]) };
+  if (d?.[1]) return { batch: d[1], page: 0, done: Number(d[2]) };
   const m = /^\d+__([A-Za-z0-9_-]+)__(\d+)\.jpg$/.exec(name);
-  return m ? { batch: m[1]!, page: Number(m[2]), done: null } : { batch: null, page: 1, done: null };
+  return m?.[1] ? { batch: m[1], page: Number(m[2]), done: null } : { batch: null, page: 1, done: null };
 }
 
 export const Route = createFileRoute("/api/public/pi-photo")({
@@ -77,6 +78,17 @@ export const Route = createFileRoute("/api/public/pi-photo")({
         if (batch !== null && !BATCH_RE.test(batch)) return json({ error: "batch must be 1-40 letters, digits, - or _" }, 400);
         const page = Number(sp.get("page") ?? "1");
         const done = sp.get("done");
+        if (batch) {
+          const db = await admin();
+          const { data: markers, error } = await db.from("pi_photos").select("path")
+            .eq("device_id", device.data).like("path", `${device.data}/done__${batch}__%`);
+          if (error) return json({ error: "batch check failed; retry" }, 503);
+          // Filter exactly: underscores in LIKE patterns are wildcards.
+          const marker = markers?.map((row) => parseBatch(row.path)).find((row) => row.batch === batch && row.done !== null);
+          const decision = completedBatchDecision(marker?.done ?? null, done === null ? null : Number(done));
+          if (decision === "duplicate") return json({ ok: true, batch, pages: marker?.done, duplicate: true });
+          if (decision === "reject") return json({ error: "batch already sent; use a new unique batch name" }, 409);
+        }
         if (batch && done !== null) {
           // "Send" press: all pages of this batch are uploaded.
           const n = Number(done);

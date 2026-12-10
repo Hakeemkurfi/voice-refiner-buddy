@@ -10,6 +10,8 @@ import { nextTarget, previousTarget } from "@/lib/pi-answer";
 // Each part is fully downloaded before it plays; only the next part is preloaded.
 // No browser-speech fallback: if a part can't download we wait and retry.
 
+type VoiceClip = { url: string; playbackRate: number };
+
 type Answer = {
   question_id: string;
   capture_sequence: number;
@@ -53,7 +55,7 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
   const answerRef = useRef<Answer | null>(null);
   const indexRef = useRef(0);
   const playIdRef = useRef(0);
-  const cacheRef = useRef(new Map<string, string>()); // key qid:rev:i -> blob url
+  const cacheRef = useRef(new Map<string, VoiceClip>()); // key qid:rev:i -> downloaded audio
   const cursorRef = useRef<number | null>(null);
   const cmdCursorRef = useRef(0);
   const pollingRef = useRef(false);
@@ -76,15 +78,15 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
   const key = (a: Answer, i: number) => `${a.question_id}:${a.revision}:${i}`;
 
   const dropCacheExcept = (keep: string[]) => {
-    for (const [k, url] of cacheRef.current) {
+    for (const [k, clip] of cacheRef.current) {
       if (!keep.includes(k)) {
-        URL.revokeObjectURL(url);
+        URL.revokeObjectURL(clip.url);
         cacheRef.current.delete(k);
       }
     }
   };
 
-  const download = useCallback(async (a: Answer, i: number): Promise<string> => {
+  const download = useCallback(async (a: Answer, i: number): Promise<VoiceClip> => {
     const k = key(a, i);
     const hit = cacheRef.current.get(k);
     if (hit) return hit;
@@ -93,13 +95,14 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
         const res = await fetch("/api/public/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: a.sections[i], ...(a.voice ? { voice: a.voice } : {}) }),
+          body: JSON.stringify({ text: a.sections[i], ...(a.voice ? { voice: a.voice } : {}), provider: "deepseek" }),
         });
         if (!res.ok) throw new Error(`voice ${res.status}`);
         const blob = await res.blob(); // whole part downloaded before playing
-        const url = URL.createObjectURL(blob);
-        cacheRef.current.set(k, url);
-        return url;
+        const requestedRate = Number(res.headers.get("X-Axon-Playback-Rate"));
+        const clip = { url: URL.createObjectURL(blob), playbackRate: requestedRate >= 0.5 && requestedRate <= 1.5 ? requestedRate : 1 };
+        cacheRef.current.set(k, clip);
+        return clip;
       } catch {
         if (answerRef.current?.question_id !== a.question_id) throw new Error("replaced");
         setStatus("Waiting for the network to get the next part...");
@@ -116,15 +119,16 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
       indexRef.current = i;
       setIndex(i);
       setStatus("Getting the voice ready...");
-      let url: string;
+      let clip: VoiceClip;
       try {
-        url = await download(a, i);
+        clip = await download(a, i);
       } catch {
         return;
       }
       if (myId !== playIdRef.current) return;
       const el = audio();
-      el.src = url;
+      el.src = clip.url;
+      el.playbackRate = clip.playbackRate;
       el.onended = () => {
         if (myId !== playIdRef.current) return;
         const n = nextTarget(indexRef.current, answerRef.current?.sections.length ?? 0);

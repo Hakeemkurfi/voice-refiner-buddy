@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PHONE_VOICE_RATE } from "@/lib/photo-batch";
 
 export type TtsItem = { id: string; title: string; steps: string[] };
+type VoiceClip = { blob: Blob; playbackRate: number };
 
 // A silent anchor played by the SAME audio element during a real screen tap.
 // iPhone browsers then allow that element to start the answer after the slow
@@ -62,7 +63,9 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
   const pendingRef = useRef(false); // a voice clip is downloading for the current line
   // Voice clips fetched ahead of time (next line loads while this one plays),
   // each retried so one network hiccup does not stop the answer mid-way.
-  const voiceCacheRef = useRef(new Map<string, Promise<Blob>>());
+  // DeepSeek has no server-side speed setting, so its response carries the
+  // playback rate; Lovable/Tencent/OpenAI responses return 1 (already slowed).
+  const voiceCacheRef = useRef(new Map<string, Promise<VoiceClip>>());
   const readyVoiceRef = useRef(new Set<string>());
   const silenceUrlRef = useRef<string | null>(null);
   const silenceUrl = () => {
@@ -99,24 +102,25 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
   }, []);
 
   const fetchVoice = useCallback(
-    (text: string): Promise<Blob> => {
+    (text: string): Promise<VoiceClip> => {
       const key = `${voice}|${rate}|${text}`;
       const cache = voiceCacheRef.current;
       const hit = cache.get(key);
       if (hit) return hit;
-      const attempt = async (): Promise<Blob> => {
+      const attempt = async (): Promise<VoiceClip> => {
         let lastErr: unknown;
         for (let i = 0; i < 4; i++) {
           try {
             const res = await fetch("/api/public/tts", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ text, voice, speed: rate }),
+              body: JSON.stringify({ text, voice, speed: rate, provider: "deepseek" }),
             });
             if (!res.ok) { const detail = await res.text(); throw new Error(creditError(detail) ? CREDIT_WARNING : `tts ${res.status}`); }
             const blob = await res.blob();
             if (blob.size < 200) throw new Error("empty voice clip");
-            return blob;
+            const requestedRate = Number(res.headers.get("X-Axon-Playback-Rate"));
+            return { blob, playbackRate: requestedRate >= 0.5 && requestedRate <= 1.5 ? requestedRate : 1 };
           } catch (e) {
             lastErr = e;
             if (creditError(e)) throw e;
@@ -193,13 +197,13 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
       // Clip not downloaded yet: fill the wait with silence on the same player.
       if (!readyVoiceRef.current.has(`${voice}|${rate}|${text}`)) startBridge(audio, silenceUrl());
       fetchVoice(text)
-        .then(async (blob) => {
+        .then(async (clip) => {
           if (myToken === tokenRef.current) pendingRef.current = false;
           if (myToken !== tokenRef.current) return;
-          const url = URL.createObjectURL(blob);
+          const url = URL.createObjectURL(clip.blob);
           audio.loop = false;
           audio.src = url;
-          audio.playbackRate = 1; // server already applied speed
+          audio.playbackRate = clip.playbackRate;
           audio.onplay = () => {
             if (myToken === tokenRef.current) {
               setPlaybackBlocked(false);

@@ -33,7 +33,7 @@ export function AxonReadiness({ busy }: { busy: boolean }) {
       const ai = await checkAi({ data: { token } });
       if (!ai.ok) throw new Error(ai.message);
       setResult("Connection, pairing and AI passed. Checking voice…");
-      const voice = await fetch("/api/public/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "Website checks passed. Test your Pi capture next.", voice: "sage", speed: 0.9 }), signal: AbortSignal.timeout(45000) });
+      const voice = await fetch("/api/public/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "Website checks passed. Test your Pi capture next.", voice: "sage", speed: 0.9, provider: "deepseek" }), signal: AbortSignal.timeout(45000) });
       if (!voice.ok) {
         const error = await voice.text();
         throw new Error(creditError(error) ? CREDIT_WARNING : "Voice check failed. Please retry.");
@@ -45,6 +45,8 @@ export function AxonReadiness({ busy }: { busy: boolean }) {
       url = URL.createObjectURL(clip);
       audio.loop = false;
       audio.src = url;
+      const requestedRate = Number(voice.headers.get("X-Axon-Playback-Rate"));
+      audio.playbackRate = requestedRate >= 0.5 && requestedRate <= 1.5 ? requestedRate : 1;
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error("Voice playback timed out.")), 30000);
         audio.onended = () => { clearTimeout(timer); resolve(); };

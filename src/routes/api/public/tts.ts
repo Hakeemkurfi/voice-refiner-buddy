@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createHash, createHmac } from "crypto";
+import { Mp3Encoder } from "@breezystack/lamejs";
 
-// Server-side TTS proxy.
-// Priority:
-//   1. Tencent Cloud TTS (your own account, no Lovable credits).
-//   2. OpenAI TTS with your own OPENAI_API_KEY.
-//   3. Lovable AI Gateway (last resort; can consume Lovable credits).
+// Server-side TTS proxy. Every provider has automatic backups; the browser can
+// request DeepSeek first to use the owner's DeepSeek balance instead of credits.
 // Returns audio/mpeg bytes so the Pi / browser can play through a real
 // HTMLAudioElement — the only way audio keeps playing when the screen locks.
 
@@ -189,6 +187,92 @@ async function openaiTts(text: string, voice: string, speed: number) {
   return { ok: true, audio: buf } as const;
 }
 
+type PcmWav = { samples: Int16Array; sampleRate: number };
+
+// DeepSeek streams a WAV with unknown (0xffffffff) RIFF/data lengths. Read the
+// actual received bytes instead of trusting those placeholders, then encode MP3
+// so the existing Pi player and the phone receive the same format as before.
+export function decodePcmWav(bytes: Buffer): PcmWav {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tag = (at: number) => bytes.toString("ascii", at, at + 4);
+  if (bytes.length < 44 || tag(0) !== "RIFF" || tag(8) !== "WAVE") throw new Error("DeepSeek returned invalid WAV audio");
+  let sampleRate = 0;
+  let channels = 0;
+  let bits = 0;
+  let format = 0;
+  let dataAt = -1;
+  let dataLength = 0;
+  for (let at = 12; at + 8 <= bytes.length;) {
+    const id = tag(at);
+    const declared = view.getUint32(at + 4, true);
+    const start = at + 8;
+    const available = bytes.length - start;
+    const length = declared === 0xffffffff ? available : Math.min(declared, available);
+    if (id === "fmt " && length >= 16) {
+      format = view.getUint16(start, true);
+      channels = view.getUint16(start + 2, true);
+      sampleRate = view.getUint32(start + 4, true);
+      bits = view.getUint16(start + 14, true);
+    } else if (id === "data") {
+      dataAt = start;
+      dataLength = length - (length % 2);
+      break;
+    }
+    at = start + length + (length % 2);
+  }
+  if (format !== 1 || channels !== 1 || bits !== 16 || sampleRate < 8000 || dataAt < 0 || dataLength < 2) {
+    throw new Error("DeepSeek returned empty or unsupported WAV audio");
+  }
+  const samples = new Int16Array(dataLength / 2);
+  for (let i = 0; i < samples.length; i++) samples[i] = view.getInt16(dataAt + i * 2, true);
+  return { samples, sampleRate };
+}
+
+export function pcmWavToMp3(bytes: Buffer): Buffer {
+  const { samples, sampleRate } = decodePcmWav(bytes);
+  const encoder = new Mp3Encoder(1, sampleRate, 128);
+  const encoded: Buffer[] = [];
+  for (let at = 0; at < samples.length; at += 1152) {
+    const part = encoder.encodeBuffer(samples.subarray(at, at + 1152));
+    if (part.length) encoded.push(Buffer.from(part.buffer, part.byteOffset, part.byteLength));
+  }
+  const tail = encoder.flush();
+  if (tail.length) encoded.push(Buffer.from(tail.buffer, tail.byteOffset, tail.byteLength));
+  if (!encoded.length) throw new Error("DeepSeek audio conversion failed");
+  return Buffer.concat(encoded);
+}
+
+async function deepseekTts(text: string, voice: string | number | undefined) {
+  const key = process.env.DEEPSEEK_API_KEY;
+  if (!key) return { ok: false, status: 500, hint: "DeepSeek key not configured" } as const;
+  try {
+    const res = await fetch("https://api.deepseek.com/v1/tools/tts", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text,
+        voice_id: voice === "tide" || voice === "onyx" || voice === "echo" ? "tide" : "stella",
+        format: "wav",
+        filter_markdown: false,
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).slice(0, 300);
+      return {
+        ok: false,
+        status: res.status,
+        hint: res.status === 402 ? "DeepSeek voice unavailable (insufficient balance)." : `DeepSeek voice failed (${res.status}).`,
+        detail,
+      } as const;
+    }
+    const wav = Buffer.from(await res.arrayBuffer());
+    return { ok: true, audio: pcmWavToMp3(wav) } as const;
+  } catch (error) {
+    return { ok: false, status: 502, hint: `DeepSeek voice failed: ${(error as Error).message.slice(0, 180)}` } as const;
+  }
+}
+
 async function gatewayTts(text: string, voice: string, speed: number) {
   const key = process.env.LOVABLE_API_KEY;
   if (!key) {
@@ -276,8 +360,11 @@ async function voicePieces(
     while (!failed && next < pieces.length) {
       const i = next++;
       const say = voiceText(pieces[i]!);
-      let r = await one(say);
-      if (!r.ok) r = await one(say); // one retry per piece
+      const attempt = async (): Promise<Voiced> => {
+        try { return await one(say); } catch { return { ok: false }; }
+      };
+      let r = await attempt();
+      if (!r.ok) r = await attempt(); // one retry per piece
       if (!r.ok) { failed = true; return; }
       results[i] = r.audio;
     }
@@ -379,6 +466,7 @@ export const Route = createFileRoute("/api/public/tts")({
             text?: string;
             voice?: string | number;
             speed?: number;
+            provider?: "deepseek" | "lovable";
           };
           const text = (body.text ?? "").toString().slice(0, 20000);
           if (!text.trim()) {
@@ -389,46 +477,76 @@ export const Route = createFileRoute("/api/public/tts")({
           }
 
           const pieces = splitForVoice(text);
-          const mp3 = (audio: Buffer) =>
+          const mp3 = (audio: Buffer, provider: string) =>
             new Response(new Uint8Array(audio), {
               status: 200,
-              headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400", ...CORS },
+              headers: {
+                "Content-Type": "audio/mpeg",
+                "Cache-Control": "public, max-age=86400",
+                "X-Axon-Voice-Provider": provider,
+                // DeepSeek has no speed setting. Phone players use this value;
+                // other providers already rendered the requested speed.
+                ...(provider === "deepseek" ? { "X-Axon-Playback-Rate": String(requestedSpeed(body.speed ?? 0.85)) } : {}),
+                ...CORS,
+              },
             });
 
-          // 1. Lovable voice first (chosen by the user for exam reliability; uses
-          //    Lovable credits). Tencent / own OpenAI stay as backups below.
+          let deepseek: Awaited<ReturnType<typeof deepseekTts>> | undefined;
+          const renderDeepseek = async () => {
+            const audio = await voicePieces(pieces, async (t) => {
+              const r = await deepseekTts(t, body.voice);
+              if (!r.ok) deepseek = r;
+              return r.ok ? { ok: true, audio: r.audio } : { ok: false };
+            });
+            if (audio) return mp3(audio, "deepseek");
+            return null;
+          };
+          // Explicit phone preference uses the owner's DeepSeek balance first.
+          if (body.provider === "deepseek") {
+            const response = await renderDeepseek();
+            if (response) return response;
+          }
+
+          // Direct Pi-output requests keep the speed-controlled Lovable default;
+          // every phone player explicitly requests DeepSeek first.
           let gateway: Awaited<ReturnType<typeof gatewayTts>> | undefined;
           const gAudio = await voicePieces(pieces, async (t) => {
             const r = await gatewayTts(t, String(body.voice ?? "sage"), body.speed ?? 0.85);
             if (!r.ok) gateway = r;
             return r.ok ? { ok: true, audio: r.audio } : { ok: false };
           });
-          if (gAudio) return mp3(gAudio);
+          if (gAudio) return mp3(gAudio, "lovable");
 
-          // 2. Tencent Cloud backup (your account, no Lovable credits).
+          // DeepSeek is the next automatic backup when not explicitly first.
+          if (body.provider !== "deepseek") {
+            const response = await renderDeepseek();
+            if (response) return response;
+          }
+
+          // Tencent Cloud backup (your account, no Lovable credits).
           let tencent: Awaited<ReturnType<typeof tencentTts>> | undefined;
           const tAudio = await voicePieces(pieces, async (t) => {
             const r = await tencentTts(t, body.voice, body.speed ?? 0.85);
             if (!r.ok) tencent = r;
             return r.ok ? { ok: true, audio: r.audio } : { ok: false };
           });
-          if (tAudio) return mp3(tAudio);
+          if (tAudio) return mp3(tAudio, "tencent");
 
-          // 3. Your own OpenAI account backup.
+          // Your own OpenAI account backup.
           let openai: Awaited<ReturnType<typeof openaiTts>> | undefined;
           const oAudio = await voicePieces(pieces, async (t) => {
             const r = await openaiTts(t, String(body.voice ?? "sage"), body.speed ?? 0.85);
             if (!r.ok) openai = r;
             return r.ok ? { ok: true, audio: r.audio } : { ok: false };
           });
-          if (oAudio) return mp3(oAudio);
-
+          if (oAudio) return mp3(oAudio, "openai");
 
           // All failed — tell the client to fall back to its own voice.
           return new Response(
             JSON.stringify({
               error: "All TTS providers failed",
               fallback: "local",
+              deepseekHint: deepseek && "hint" in deepseek ? deepseek.hint : undefined,
               tencentHint: tencent && "hint" in tencent ? tencent.hint : undefined,
               openaiHint: openai && "hint" in openai ? openai.hint : undefined,
               gatewayHint: gateway && "hint" in gateway ? gateway.hint : undefined,

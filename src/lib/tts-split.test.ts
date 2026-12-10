@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 import { expect, test } from "bun:test";
-import { joinWithPauses, mp3SampleRate, pauseBefore, silenceLike, splitForVoice, voiceText } from "../routes/api/public/tts";
+import { decodePcmWav, joinWithPauses, mp3SampleRate, pauseBefore, pcmWavToMp3, silenceLike, splitForVoice, voiceText } from "../routes/api/public/tts";
 
 test("long answers are voiced in short pieces with no words lost", () => {
   const text = Array.from({ length: 15 }, (_, i) =>
@@ -47,4 +47,37 @@ test("line labels are spoken with a full stop, never a colon the voice skips", (
   expect(voiceText("Repeat line one: f of x equals x squared.")).toBe("Repeat line one. f of x equals x squared.");
   expect(voiceText("Correct answer: Option B.")).toBe("Correct answer. Option B.");
   expect(voiceText("the ratio 2:3 stays")).toBe("the ratio 2:3 stays");
+});
+
+function deepseekStreamedWav(samples: number[]): Buffer {
+  const wav = Buffer.alloc(44 + samples.length * 2);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(0xffffffff, 4); // DeepSeek's streamed placeholder
+  wav.write("WAVE", 8);
+  wav.write("fmt ", 12);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); // PCM
+  wav.writeUInt16LE(1, 22); // mono
+  wav.writeUInt32LE(24000, 24);
+  wav.writeUInt32LE(48000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(0xffffffff, 40);
+  samples.forEach((sample, i) => wav.writeInt16LE(sample, 44 + i * 2));
+  return wav;
+}
+
+test("DeepSeek streamed WAV lengths come from the actual audio bytes", () => {
+  const wav = deepseekStreamedWav([0, 1000, -1000, 32767, -32768]);
+  const decoded = decodePcmWav(wav);
+  expect(decoded.sampleRate).toBe(24000);
+  expect(Array.from(decoded.samples)).toEqual([0, 1000, -1000, 32767, -32768]);
+});
+
+test("DeepSeek audio becomes a valid 24 kHz MP3 for the phone and Pi", () => {
+  const samples = Array.from({ length: 24000 }, (_, i) => Math.round(Math.sin(i / 10) * 8000));
+  const mp3 = pcmWavToMp3(deepseekStreamedWav(samples));
+  expect(mp3.length).toBeGreaterThan(1000);
+  expect(mp3SampleRate(mp3)).toBe(24000);
 });

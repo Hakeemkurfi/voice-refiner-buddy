@@ -29,6 +29,13 @@
       "when": 1796653273506,
       "tag": "0003_pi_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796890496250,
+      "tag": "0004_server_side_pi_jobs",
+      "breakpoints": true
     }
   ]
 }

@@ -16,3 +16,8 @@
 - [ ] Phone Audio Mode Pi side (phone_output.py + main.py branch) — waiting on the Pi assistant's verified backup and integration report
 - [x] Phone camera/upload answers unlock the real player on the photo tap, auto-play with repeated dictation, and offer Play answer if blocked.
 - [x] Slightly slower phone voice; collect several photos and solve 10+ questions sequentially without interrupting earlier audio.
+# Locked-phone batch hang (Dec 10)
+- [x] Solve Pi camera batches on the server page by page; phone only plays finished answers.
+- [x] Voice never freezes mid-answer (download timeout + line watchdog) on both phone players.
+- [ ] Live check of the server step chain on the published site — needs publishing.
+- [ ] Phone "Take several pages"/upload batches still solved by the phone — waiting on owner's choice.

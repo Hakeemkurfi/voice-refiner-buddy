@@ -16,6 +16,8 @@ import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
 import { Route as ApiPublicEventRouteImport } from './routes/api/public/event'
 import { Route as ApiPublicNeuroRouteImport } from './routes/api/public/neuro'
 import { Route as ApiPublicPiAnswerRouteImport } from './routes/api/public/pi-answer'
+import { Route as ApiPublicPiJobRouteImport } from './routes/api/public/pi-job'
+import { Route as ApiPublicPiJobStepRouteImport } from './routes/api/public/pi-job-step'
 import { Route as ApiPublicPiPhotoRouteImport } from './routes/api/public/pi-photo'
 import { Route as ApiPublicPiSayRouteImport } from './routes/api/public/pi-say'
 import { Route as ApiPublicSolveRouteImport } from './routes/api/public/solve'
@@ -58,6 +60,16 @@ const ApiPublicPiAnswerRoute = ApiPublicPiAnswerRouteImport.update({
   path: '/api/public/pi-answer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPiJobRoute = ApiPublicPiJobRouteImport.update({
+  id: '/api/public/pi-job',
+  path: '/api/public/pi-job',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPiJobStepRoute = ApiPublicPiJobStepRouteImport.update({
+  id: '/api/public/pi-job-step',
+  path: '/api/public/pi-job-step',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPiPhotoRoute = ApiPublicPiPhotoRouteImport.update({
   id: '/api/public/pi-photo',
   path: '/api/public/pi-photo',
@@ -97,6 +109,8 @@ export interface FileRoutesByFullPath {
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
+  '/api/public/pi-job': typeof ApiPublicPiJobRoute
+  '/api/public/pi-job-step': typeof ApiPublicPiJobStepRoute
   '/api/public/pi-photo': typeof ApiPublicPiPhotoRoute
   '/api/public/pi-say': typeof ApiPublicPiSayRoute
   '/api/public/solve': typeof ApiPublicSolveRoute
@@ -112,6 +126,8 @@ export interface FileRoutesByTo {
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
+  '/api/public/pi-job': typeof ApiPublicPiJobRoute
+  '/api/public/pi-job-step': typeof ApiPublicPiJobStepRoute
   '/api/public/pi-photo': typeof ApiPublicPiPhotoRoute
   '/api/public/pi-say': typeof ApiPublicPiSayRoute
   '/api/public/solve': typeof ApiPublicSolveRoute
@@ -128,6 +144,8 @@ export interface FileRoutesById {
   '/api/public/event': typeof ApiPublicEventRoute
   '/api/public/neuro': typeof ApiPublicNeuroRoute
   '/api/public/pi-answer': typeof ApiPublicPiAnswerRoute
+  '/api/public/pi-job': typeof ApiPublicPiJobRoute
+  '/api/public/pi-job-step': typeof ApiPublicPiJobStepRoute
   '/api/public/pi-photo': typeof ApiPublicPiPhotoRoute
   '/api/public/pi-say': typeof ApiPublicPiSayRoute
   '/api/public/solve': typeof ApiPublicSolveRoute
@@ -145,6 +163,8 @@ export interface FileRouteTypes {
     | '/api/public/event'
     | '/api/public/neuro'
     | '/api/public/pi-answer'
+    | '/api/public/pi-job'
+    | '/api/public/pi-job-step'
     | '/api/public/pi-photo'
     | '/api/public/pi-say'
     | '/api/public/solve'
@@ -160,6 +180,8 @@ export interface FileRouteTypes {
     | '/api/public/event'
     | '/api/public/neuro'
     | '/api/public/pi-answer'
+    | '/api/public/pi-job'
+    | '/api/public/pi-job-step'
     | '/api/public/pi-photo'
     | '/api/public/pi-say'
     | '/api/public/solve'
@@ -175,6 +197,8 @@ export interface FileRouteTypes {
     | '/api/public/event'
     | '/api/public/neuro'
     | '/api/public/pi-answer'
+    | '/api/public/pi-job'
+    | '/api/public/pi-job-step'
     | '/api/public/pi-photo'
     | '/api/public/pi-say'
     | '/api/public/solve'
@@ -191,6 +215,8 @@ export interface RootRouteChildren {
   ApiPublicEventRoute: typeof ApiPublicEventRoute
   ApiPublicNeuroRoute: typeof ApiPublicNeuroRoute
   ApiPublicPiAnswerRoute: typeof ApiPublicPiAnswerRoute
+  ApiPublicPiJobRoute: typeof ApiPublicPiJobRoute
+  ApiPublicPiJobStepRoute: typeof ApiPublicPiJobStepRoute
   ApiPublicPiPhotoRoute: typeof ApiPublicPiPhotoRoute
   ApiPublicPiSayRoute: typeof ApiPublicPiSayRoute
   ApiPublicSolveRoute: typeof ApiPublicSolveRoute
@@ -250,6 +276,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPiAnswerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/pi-job': {
+      id: '/api/public/pi-job'
+      path: '/api/public/pi-job'
+      fullPath: '/api/public/pi-job'
+      preLoaderRoute: typeof ApiPublicPiJobRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/pi-job-step': {
+      id: '/api/public/pi-job-step'
+      path: '/api/public/pi-job-step'
+      fullPath: '/api/public/pi-job-step'
+      preLoaderRoute: typeof ApiPublicPiJobStepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pi-photo': {
       id: '/api/public/pi-photo'
       path: '/api/public/pi-photo'
@@ -303,6 +343,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEventRoute: ApiPublicEventRoute,
   ApiPublicNeuroRoute: ApiPublicNeuroRoute,
   ApiPublicPiAnswerRoute: ApiPublicPiAnswerRoute,
+  ApiPublicPiJobRoute: ApiPublicPiJobRoute,
+  ApiPublicPiJobStepRoute: ApiPublicPiJobStepRoute,
   ApiPublicPiPhotoRoute: ApiPublicPiPhotoRoute,
   ApiPublicPiSayRoute: ApiPublicPiSayRoute,
   ApiPublicSolveRoute: ApiPublicSolveRoute,

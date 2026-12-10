@@ -42,6 +42,13 @@ export async function primeAudioElement(audio: HTMLAudioElement): Promise<void> 
 // TTS hook that plays REAL audio bytes from /api/public/tts. A single
 // HTMLAudioElement preserves lock-screen playback and earbud media controls.
 // Browser speech remains a fallback for voice-service/network failures only.
+export const TTS_FETCH_TIMEOUT_MS = 30_000;
+/** Longest a line may take before the player moves on (its length at the playback speed, plus 8 s). */
+export function lineWatchdogMs(seconds: number, playbackRate: number): number {
+  return Math.round((seconds / Math.max(0.5, playbackRate)) * 1000) + 8000;
+}
+const PREFETCH_AHEAD = 3;
+
 export function useTtsQueue(opts?: { mediaSession?: boolean }) {
   const mediaSessionOn = opts?.mediaSession ?? true;
   const [items, setItems] = useState<TtsItem[]>([]);
@@ -115,6 +122,8 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ text, voice, speed: rate, provider: "deepseek" }),
+              // A stuck download must never freeze the answer: give up and retry.
+              signal: AbortSignal.timeout(TTS_FETCH_TIMEOUT_MS),
             });
             if (!res.ok) { const detail = await res.text(); throw new Error(creditError(detail) ? CREDIT_WARNING : `tts ${res.status}`); }
             const blob = await res.blob();
@@ -166,6 +175,25 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
       if (typeof window === "undefined") return;
       const myToken = ++tokenRef.current;
       manualStopRef.current = false;
+      // Every line ends exactly once, even if the phone's player or voice
+      // silently freezes: a watchdog moves on to the next line.
+      let lineDone = false;
+      let guard: ReturnType<typeof setTimeout> | undefined;
+      const finishLine = () => {
+        if (lineDone || myToken !== tokenRef.current) return;
+        lineDone = true;
+        clearTimeout(guard);
+        setSpeaking(false);
+        if (!manualStopRef.current && onEnd) onEnd();
+      };
+      const armGuard = (ms: number, check: () => boolean) => {
+        clearTimeout(guard);
+        guard = setTimeout(() => {
+          if (lineDone || myToken !== tokenRef.current) return;
+          if (manualStopRef.current || check()) armGuard(5000, check); // paused by the user, or still progressing
+          else finishLine();
+        }, ms);
+      };
 
       const fallbackToSpeech = () => {
         if (myToken !== tokenRef.current) return;
@@ -182,11 +210,10 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
           setPlaybackBlocked(false);
           setSpeaking(true);
         };
-        u.onend = () => {
-          setSpeaking(false);
-          if (!manualStopRef.current && onEnd) onEnd();
-        };
-        u.onerror = () => setSpeaking(false);
+        u.onend = finishLine;
+        u.onerror = finishLine;
+        const words = text.split(/\s+/).length;
+        armGuard(lineWatchdogMs(words * 0.5, rate), () => false);
         window.speechSynthesis.speak(u);
       };
 
@@ -204,17 +231,20 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
           audio.loop = false;
           audio.src = url;
           audio.playbackRate = clip.playbackRate;
+          let lastTime = -1;
+          const progressing = () => { const moved = audio.currentTime > lastTime + 0.2; lastTime = audio.currentTime; return moved && !audio.ended; };
           audio.onplay = () => {
             if (myToken === tokenRef.current) {
               setPlaybackBlocked(false);
               setSpeaking(true);
+              const seconds = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : text.split(/\s+/).length * 0.5;
+              lastTime = audio.currentTime;
+              armGuard(lineWatchdogMs(seconds, clip.playbackRate), progressing);
             }
           };
           audio.onended = () => {
             URL.revokeObjectURL(url);
-            if (myToken !== tokenRef.current) return;
-            setSpeaking(false);
-            if (!manualStopRef.current && onEnd) onEnd();
+            finishLine();
           };
           audio.onerror = () => {
             URL.revokeObjectURL(url);
@@ -224,6 +254,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
           };
           // Paused by the earbuds while the clip downloaded: stay paused.
           if (manualStopRef.current) { setSpeaking(false); return; }
+          armGuard(15000, progressing); // play() itself can hang on a sleeping phone
           try {
             await audio.play();
           } catch (error) {
@@ -261,6 +292,8 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     [rate, voice, ensureAudio, fetchVoice],
   );
 
+  const idleTickRef = useRef<(() => void) | null>(null);
+  const setIdleTick = useCallback((fn: (() => void) | null) => { idleTickRef.current = fn; }, []);
   const holdRef = useRef(false);
   const holdSinceRef = useRef(0);
   const holdRemindRef = useRef(true);
@@ -298,6 +331,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
       if (start < 0) return;
       runningRef.current = true;
       const playIdx = (k: number) => {
+        idleTickRef.current?.();
         // New answers may arrive while this line plays. Never capture an old tail.
         const currentFlat = flatRef.current;
         if (k >= currentFlat.length) {
@@ -325,8 +359,9 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
         setCurrentItemIdx(cur.itemIdx);
         setStepIdx(cur.stepIdx);
         speak(cur.text, () => playIdx(k + 1));
-        const nxt = currentFlat[k + 1];
-        if (nxt) void fetchVoice(nxt.text).catch(() => undefined);
+        // Download the next lines while this one plays, so a weak or sleeping
+        // connection later cannot leave a gap in the answer.
+        for (const nxt of currentFlat.slice(k + 1, k + 1 + PREFETCH_AHEAD)) void fetchVoice(nxt.text).catch(() => undefined);
       };
       playIdx(start);
     },
@@ -529,6 +564,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     addItem,
     enqueueItem,
     setHold,
+    setIdleTick,
     beginJob,
     prefetch,
     speakNow,

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { nextTarget, previousTarget } from "@/lib/pi-answer";
+import { lineWatchdogMs, TTS_FETCH_TIMEOUT_MS } from "@/hooks/use-tts-queue";
 
 // Phone Audio Mode: plays Pi answers part by part on this phone.
 // Each part is fully downloaded before it plays; only the next part is preloaded.
@@ -96,6 +97,7 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: a.sections[i], ...(a.voice ? { voice: a.voice } : {}), provider: "deepseek" }),
+          signal: AbortSignal.timeout(TTS_FETCH_TIMEOUT_MS), // a stuck download is retried, never waited on forever
         });
         if (!res.ok) throw new Error(`voice ${res.status}`);
         const blob = await res.blob(); // whole part downloaded before playing
@@ -129,14 +131,27 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
       const el = audio();
       el.src = clip.url;
       el.playbackRate = clip.playbackRate;
-      el.onended = () => {
-        if (myId !== playIdRef.current) return;
+      let moved = false;
+      const moveOn = () => {
+        if (moved || myId !== playIdRef.current) return;
+        moved = true;
         const n = nextTarget(indexRef.current, answerRef.current?.sections.length ?? 0);
         if (n === null) {
           setPlaying(false);
           setStatus("Answer finished. Waiting for the next photo.");
         } else void playPart(n);
       };
+      el.onended = moveOn;
+      el.onerror = moveOn; // a broken part is skipped, the answer continues
+      // Watchdog: a part that stops progressing (frozen player) moves on by itself.
+      let last = -1;
+      const watch = (ms: number) => setTimeout(() => {
+        if (moved || myId !== playIdRef.current) return;
+        if (el.paused && !el.ended) { watch(5000); return; } // paused by the user
+        if (el.currentTime > last + 0.2) { last = el.currentTime; watch(5000); return; }
+        moveOn();
+      }, ms);
+      el.onplay = () => { last = el.currentTime; watch(lineWatchdogMs(Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 20, el.playbackRate)); };
       try {
         await el.play();
         setPlaying(true);

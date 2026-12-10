@@ -3,13 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeImage, inventoryPhotoQuestions } from "@/lib/analyze.functions";
-import { choosePiJob, newBatchAnnouncement, REPLACED, skippedPageAnnouncement, skippedQuestionAnnouncement, solvePhotoQuestions, withNetworkRetry, type PhotoQuestion, type PiPhoto } from "@/lib/photo-batch";
+import { REPLACED, skippedPageAnnouncement, skippedQuestionAnnouncement, solvePhotoQuestions, withNetworkRetry, type PhotoQuestion } from "@/lib/photo-batch";
 import { useTtsQueue } from "@/hooks/use-tts-queue";
 import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
 import { RecentPhotos } from "@/components/recent-photos";
 import { AxonReadiness } from "@/components/axon-readiness";
 import { connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
+import { deliverableItems, itemSpeech, jobStartAnnouncement, skippedNames, STALE_STEP_MS, type JobItem } from "@/lib/pi-job";
+
+type PiJobRow = { id: number; status: string; pages: number; batch: string | null; photo_ids: number[]; created_at: string; updated_at: string };
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -643,11 +646,21 @@ function Index() {
   // ── Pi camera -> this phone: the Pi only captures; the phone solves and speaks.
   const [piCamera, setPiCamera] = useState(false);
   const piCameraRef = useRef(false);
-  const piSeenRef = useRef<number | null>(null);
   const [piInfo, setPiInfo] = useState("");
   const piGotRef = useRef("");
-  const onPickPhotosRef = useRef(onPickPhotos);
-  onPickPhotosRef.current = onPickPhotos;
+  const piJobSeenRef = useRef<number | null>(null);
+  const piJobRef = useRef<{ id: number; pages: number; delivered: Set<number>; speech: string[]; finished: boolean; toPi: boolean } | null>(null);
+  // Show the batch's photos (original bytes) without delaying any answer.
+  const loadJobPhotos = async (ids: number[], token: string) => {
+    const files: File[] = [];
+    for (const id of ids) {
+      try {
+        const img = await fetch(`/api/public/pi-photo?id=${id}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(20000) });
+        if (img.ok) files.push(new File([await img.blob()], `pi-${id}.jpg`, { type: "image/jpeg" }));
+      } catch { /* photo preview only */ }
+    }
+    if (files.length) setRecentPhotos(files);
+  };
   const togglePiCamera = () => {
     const on = !piCameraRef.current;
     if (on && !localStorage.getItem("axon-phone-token")) {
@@ -664,7 +677,7 @@ function Index() {
       tts.beginJob();
       tts.enqueueItem({ id: crypto.randomUUID(), title: "Pi camera", steps: ["Pi camera ready. Press capture."] });
       tts.setHold(true, false);
-      piSeenRef.current = null;
+      piJobSeenRef.current = null;
       setStatus("Waiting for a photo from your Pi…");
       setPiInfo("Connecting to Axon…");
     } else {
@@ -738,72 +751,106 @@ function Index() {
         }
       } finally { inFlight = false; }
     };
+    // The server solves Pi batches by itself, one page at a time. This phone
+    // only collects each finished answer (short requests) and plays it in order,
+    // so a locked or sleeping phone can no longer stop or restart a batch.
     const tickOnce = async () => {
       const token = localStorage.getItem("axon-phone-token");
       if (!token) return;
-      try {
-        const r = await fetch("/api/public/pi-photo", { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(8000) });
-        if (r.status === 401) { if (alive) setPiInfo("This phone's pairing was not accepted. Pair again with a new code from your Pi."); return; }
-        if (!r.ok) throw new Error("photo check failed");
-        const d = (await r.json()) as { latest: { id: number } | null };
-        const id = d.latest?.id ?? 0;
-        if (alive && id <= (piSeenRef.current ?? id)) setPiInfo(piGotRef.current
+      const r = await fetch("/api/public/pi-job", { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+      if (r.status === 401) { if (alive) setPiInfo("This phone's pairing was not accepted. Pair again with a new code from your Pi."); return; }
+      if (!r.ok) throw new Error("job check failed");
+      const d = (await r.json()) as { job: PiJobRow | null; items: JobItem[]; now?: string };
+      if (!alive) return;
+      const job = d.job;
+      const follow = piJobRef.current;
+      if (piJobSeenRef.current === null) {
+        // Ignore old finished jobs; pick up one that is still being solved.
+        piJobSeenRef.current = job && job.status !== "running" ? job.id : 0;
+      }
+      if (job && job.id > piJobSeenRef.current && (!follow || job.id > follow.id)) {
+        const cancelled = !!follow && !follow.finished;
+        piJobSeenRef.current = job.id;
+        piJobRef.current = { id: job.id, pages: job.pages, delivered: new Set(), speech: [], finished: false, toPi: sendToPiRef.current };
+        piGotRef.current = new Date().toLocaleTimeString();
+        batchWorkRef.current = null;
+        ++pickTokenRef.current;
+        setError(null);
+        setBatchFailed(false);
+        const start = `${cancelled ? "Previous batch cancelled. " : ""}${jobStartAnnouncement(job.pages)}`;
+        if (!sendToPiRef.current) {
+          tts.beginJob();
+          tts.enqueueItem({ id: crypto.randomUUID(), title: "Solving", steps: [start] });
+          tts.setHold(true);
+        }
+        if (woke) { woke = false; }
+        void loadJobPhotos(job.photo_ids.filter((id) => id > 0), token);
+      }
+      const cur = piJobRef.current;
+      if (!job || !cur || job.id !== cur.id) {
+        if (!cur || cur.finished) setPiInfo(piGotRef.current
           ? `Pi camera ON. Last photo received at ${piGotRef.current}; its answer is in the player below. Ready for the next capture.`
           : `Pi camera ON. Connected, waiting for your capture (checked ${new Date().toLocaleTimeString()}).`);
-        if (piSeenRef.current === null) { piSeenRef.current = id; return; } // ignore photos from before
-        if (!alive || id <= piSeenRef.current) return;
-        const lr = await fetch(`/api/public/pi-photo?after=${piSeenRef.current}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(8000) });
-        if (!alive) return;
-        if (!lr.ok) throw new Error("photo list failed");
-        const list = ((await lr.json()) as { photos?: PiPhoto[] }).photos ?? [];
-        // Latest confirmed batch wins; pages still uploading never interrupt.
-        const job = choosePiJob(list);
-        if (!("pick" in job)) {
-          if (job.waiting) setPiInfo(`Pi sent ${job.waiting} page${job.waiting > 1 ? "s" : ""}. Press send on the Pi when all pages are taken.`);
-          return;
+        return;
+      }
+      for (const item of deliverableItems(d.items, cur.delivered)) {
+        cur.delivered.add(item.seq);
+        const speech = itemSpeech(item, cur.pages);
+        if (!speech) continue;
+        const entry = { id: crypto.randomUUID(), title: speech.title, steps: speech.steps };
+        if (cur.toPi) { addItem(entry, false); cur.speech.push(entry.steps.join("\n")); }
+        else tts.enqueueItem(entry);
+        if (item.kind === "question" && item.status === "done") hasPriorResultRef.current = true;
+      }
+      const questions = d.items.filter((i) => i.kind === "question");
+      const answered = questions.filter((i) => cur.delivered.has(i.seq)).length;
+      setBatchProgress({ done: answered, total: questions.length, pages: cur.pages });
+      const allDelivered = d.items.every((i) => cur.delivered.has(i.seq));
+      if (job.status === "done" && allDelivered && !cur.finished) {
+        cur.finished = true;
+        const skipped = skippedNames(d.items);
+        if (skipped.length && !cur.toPi) tts.enqueueItem({ id: crypto.randomUUID(), title: "Finished", steps: [`All pages done. Please retake: ${skipped.join(", ")}.`] });
+        if (cur.toPi && cur.speech.length) {
+          await withNetworkRetry(() => fetch("/api/public/pi-say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: cur.speech.join("\n\n") }) })).catch(() => setError("Answers are ready but could not be sent to the Pi."));
         }
-        piSeenRef.current = job.seenTo;
-        if (!job.pick.length) return;
-        // Cancel the old job NOW, before downloading the new pages.
-        const cancelled = batchWorkRef.current !== null || busyRef.current;
-        const myPick = ++pickTokenRef.current;
-        batchWorkRef.current = null;
-        setBatchFailed(false);
-        setError(null);
-        if (cancelled && !sendToPiRef.current) tts.beginJob();
-        const files: File[] = [];
-        const missing: number[] = [];
-        for (const p of job.pick) {
-          let blob: Blob | null = null;
-          for (let a = 0; a < 3 && !blob; a++) {
-            try {
-              const img = await fetch(`/api/public/pi-photo?id=${p.id}`, { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(8000) });
-              if (img.ok) blob = await img.blob();
-            } catch { /* retry */ }
-            if (!blob) await new Promise((r) => setTimeout(r, 1000 * (a + 1)));
-          }
-          if (!alive || myPick !== pickTokenRef.current) return;
-          if (blob) files.push(new File([blob], `pi-${p.id}.jpg`, { type: "image/jpeg" }));
-          else missing.push(p.page);
+        if (!cur.toPi) tts.setHold(true, false);
+        setStatus(`All ${answered} answers from ${cur.pages} page${cur.pages === 1 ? "" : "s"} are ready.${skipped.length ? ` Not solved, please retake: ${skipped.join(", ")}.` : ""}`);
+        setPiInfo(`Pi camera ON. Batch received at ${piGotRef.current} is finished. Ready for the next capture.`);
+        return;
+      }
+      if (job.status === "running") {
+        const reading = d.items.find((i) => i.status === "running" || i.status === "pending");
+        const label = reading ? (reading.kind === "page" ? `Reading page ${reading.page} of ${cur.pages}` : `Solving ${reading.label}`) : "Solving";
+        setStatus(`${label}… ${answered} answer${answered === 1 ? "" : "s"} ready so far.`);
+        setPiInfo(`Pi camera ON. Batch received at ${piGotRef.current}. Axon is solving it page by page; answers play as each one is ready.`);
+        const now = d.now ? Date.parse(d.now) : Date.now();
+        if (now - Date.parse(job.updated_at) > STALE_STEP_MS) {
+          void fetch("/api/public/pi-job", { method: "POST", headers: { "Content-Type": "application/json", "X-Axon-Device-Token": token }, body: JSON.stringify({ action: "nudge", job_id: job.id }), signal: AbortSignal.timeout(8000) }).catch(() => undefined);
         }
-        if (!files.length) {
-          if (!sendToPiRef.current) tts.enqueueItem({ id: crypto.randomUUID(), title: "Pi", steps: ["The photo could not be received. Please take it again."] });
-          return;
-        }
-        piGotRef.current = new Date().toLocaleTimeString();
-        setPiInfo(`${files.length} photo${files.length > 1 ? "s" : ""} received from your Pi. Solving…`);
-        if (woke) { notice("Photo found, solving."); woke = false; }
-        const text = job.batch !== null ? newBatchAnnouncement(job.pick.length, cancelled, missing) : undefined;
-        void onPickPhotosRef.current(files, text);
-      } catch (error) { throw error; }
+      }
     };
     void tick();
-    const t = setInterval(() => { void tick(); }, 2500);
-    const wake = () => { if (document.visibilityState !== "hidden") { woke = true; void tick(); } };
+    let lastTick = Date.now();
+    const timed = () => { lastTick = Date.now(); void tick(); };
+    const t = setInterval(timed, 2500);
+    // A locked phone throttles timers, but the audio player keeps running:
+    // check for new answers every time a line or silence clip finishes too.
+    ttsRef.current.setIdleTick(() => { if (Date.now() - lastTick > 2500) timed(); });
+    const wake = () => { if (document.visibilityState !== "hidden") { woke = true; timed(); } };
     document.addEventListener("visibilitychange", wake);
     window.addEventListener("focus", wake);
-    return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); };
+    return () => { alive = false; clearInterval(t); ttsRef.current.setIdleTick(null); document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); };
   }, [piCamera]);
+  // Class notes are used by the server when it solves Pi batches.
+  useEffect(() => {
+    if (!piCamera) return;
+    const token = localStorage.getItem("axon-phone-token");
+    if (!token) return;
+    const t = setTimeout(() => {
+      void fetch("/api/public/pi-job", { method: "POST", headers: { "Content-Type": "application/json", "X-Axon-Device-Token": token }, body: JSON.stringify({ action: "context", text: contextText }) }).catch(() => undefined);
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [piCamera, contextText]);
 
   const onPickPhoto = async (file: File | null, useProModel = false) => {
     if (!file) return;

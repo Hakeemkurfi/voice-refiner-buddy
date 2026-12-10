@@ -97,6 +97,17 @@ export const Route = createFileRoute("/api/public/pi-photo")({
           const { data: row, error } = await db0.from("pi_photos")
             .insert({ device_id: device.data, path: `${device.data}/done__${batch}__${n}`, bytes: 0 }).select("id").single();
           if (error || !row) return json({ error: "save failed" }, 500);
+          // Start solving on the server right away; the phone only plays finished answers.
+          const { data: pageRows } = await db0.from("pi_photos").select("id, path")
+            .eq("device_id", device.data).like("path", `${device.data}/%__${batch}__%.jpg`).lt("id", row.id).order("id");
+          const photos = (pageRows ?? []).map((r) => ({ id: r.id, ...parseBatch(r.path) }))
+            .filter((p) => p.batch === batch && p.done === null && p.page >= 1 && p.page <= n);
+          try {
+            const { createPiJob } = await import("@/lib/pi-job.server");
+            await createPiJob({ deviceId: device.data, batch, photos, expectedPages: n, baseUrl: new URL(request.url).origin });
+          } catch (e) {
+            console.error("pi job start failed:", (e as Error).message);
+          }
           return json({ ok: true, batch, pages: n });
         }
         if (batch && (!Number.isInteger(page) || page < 1 || page > 20)) return json({ error: "page must be 1-20" }, 400);
@@ -114,6 +125,14 @@ export const Route = createFileRoute("/api/public/pi-photo")({
         if (old?.length) {
           await db.storage.from("pi-photos").remove(old.map((o) => o.path));
           await db.from("pi_photos").delete().in("id", old.map((o) => o.id));
+        }
+        if (!batch) {
+          try {
+            const { createPiJob } = await import("@/lib/pi-job.server");
+            await createPiJob({ deviceId: device.data, batch: null, photos: [{ id: row.id, page: 1 }], expectedPages: 1, baseUrl: new URL(request.url).origin });
+          } catch (e) {
+            console.error("pi job start failed:", (e as Error).message);
+          }
         }
         return json({ ok: true, photo_id: row.id, bytes: bytes.length });
       },

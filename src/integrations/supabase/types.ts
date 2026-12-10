@@ -223,6 +223,7 @@ export type Database = {
       pi_devices: {
         Row: {
           capture_seq: number
+          context: string
           created_at: string
           device_id: string
           paired_at: string | null
@@ -231,6 +232,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           capture_seq?: number
+          context?: string
           created_at?: string
           device_id: string
           paired_at?: string | null
@@ -238,10 +240,114 @@ export type Database = {
         }
         Update: {
           capture_seq?: number
+          context?: string
           created_at?: string
           device_id?: string
           paired_at?: string | null
           token_hash?: string | null
+        }
+        Relationships: []
+      }
+      pi_job_items: {
+        Row: {
+          attempts: number
+          error: string | null
+          id: number
+          job_id: number
+          kind: string
+          label: string
+          page: number
+          pages: number[]
+          question: string
+          seq: number
+          started_at: string | null
+          status: string
+          steps: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          error?: string | null
+          id?: number
+          job_id: number
+          kind: string
+          label?: string
+          page: number
+          pages?: number[]
+          question?: string
+          seq: number
+          started_at?: string | null
+          status?: string
+          steps?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          error?: string | null
+          id?: number
+          job_id?: number
+          kind?: string
+          label?: string
+          page?: number
+          pages?: number[]
+          question?: string
+          seq?: number
+          started_at?: string | null
+          status?: string
+          steps?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pi_job_items_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "pi_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pi_jobs: {
+        Row: {
+          base_url: string
+          batch: string | null
+          context: string
+          created_at: string
+          cursor: number
+          device_id: string
+          id: number
+          pages: number
+          photo_ids: number[]
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_url: string
+          batch?: string | null
+          context?: string
+          created_at?: string
+          cursor?: number
+          device_id: string
+          id?: number
+          pages: number
+          photo_ids: number[]
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          base_url?: string
+          batch?: string | null
+          context?: string
+          created_at?: string
+          cursor?: number
+          device_id?: string
+          id?: number
+          pages?: number
+          photo_ids?: number[]
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -289,6 +395,22 @@ export type Database = {
           device_id?: string
           id?: number
           path?: string
+        }
+        Relationships: []
+      }
+      pi_step_key: {
+        Row: {
+          id: number
+          secret: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          secret?: string
+        }
+        Update: {
+          id?: number
+          secret?: string
         }
         Relationships: []
       }

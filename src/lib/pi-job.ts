@@ -1,3 +1,4 @@
+import { withSpokenLabel } from "./answer-nav";
 // Server-side Pi batch jobs: the server reads one page, solves its questions,
 // then reads the next page. The phone only collects finished answers in order.
 // Browser-safe and shared by the server steps, the phone and the tests.
@@ -56,7 +57,7 @@ export function itemSpeech(item: JobItem, pageCount: number): { title: string; s
     if (item.page === 1) return null;
     return { title: `Page ${item.page}`, steps: [`Page ${item.page - 1} is finished. Next, page ${item.page} of ${pageCount}.`] };
   }
-  return item.steps.length ? { title: item.label, steps: item.steps } : null;
+  return item.steps.length ? { title: item.label, steps: withSpokenLabel(item.label, item.steps) } : null;
 }
 
 export function skippedNames(items: readonly JobItem[]): string[] {

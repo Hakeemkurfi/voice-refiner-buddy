@@ -9,7 +9,8 @@ import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
 import { RecentPhotos } from "@/components/recent-photos";
 import { AxonReadiness } from "@/components/axon-readiness";
-import { CHECK_TIMEOUT_MS, connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
+import { CHECK_TIMEOUT_MS, checkWasPaused, connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
+import { withSpokenLabel } from "@/lib/answer-nav";
 import { deliverableItems, itemSpeech, jobStartAnnouncement, skippedNames, STALE_STEP_MS, WHOLE_PAGE_TASK, wholePageLabel, type JobItem } from "@/lib/pi-job";
 
 type PiJobRow = { id: number; status: string; pages: number; batch: string | null; photo_ids: number[]; created_at: string; updated_at: string };
@@ -571,7 +572,7 @@ function Index() {
           return result;
         }, (out, question, index) => {
           if (stale()) return;
-          deliver({ id: crypto.randomUUID(), title: question.label, steps: out.steps });
+          deliver({ id: crypto.randomUUID(), title: question.label, steps: withSpokenLabel(question.label, out.steps) });
           work.next = offset + index + 1;
           hasPriorResultRef.current = true;
           setExtracted(out.extractedText ?? "");
@@ -764,17 +765,21 @@ function Index() {
     let inFlight = false;
     let woke = false;
     const monitor = connectionMonitor();
+    let problemShown = false;
     const notice = (text: string) => { if (alive) ttsRef.current.enqueueItem({ id: crypto.randomUUID(), title: "Connection", steps: [text] }); };
     const tick = async () => {
       if (inFlight) return;
       inFlight = true;
+      const startedAt = Date.now();
       try {
         await tickOnce();
+        if (alive && problemShown) { problemShown = false; setPiInfo("Connected to Axon. Answers continue where they stopped."); }
         if (alive && monitor.connected()) notice("Connected.");
       } catch {
-        if (alive) {
+        // A check frozen by a locked phone is a pause, not a lost connection.
+        if (alive && !checkWasPaused(startedAt, Date.now())) {
           if (monitor.failed(Date.now())) notice("Axon connection lost, reconnecting.");
-          if (monitor.showProblem()) setPiInfo("Can’t reach Axon right now, trying again…");
+          if (monitor.showProblem()) { problemShown = true; setPiInfo("Can’t reach Axon right now, trying again…"); }
         }
       } finally { inFlight = false; }
     };

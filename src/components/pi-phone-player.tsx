@@ -271,6 +271,7 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
         stopAll();
         setStatus("New photo taken. Waiting for its answer...");
       }
+      if (failsRef.current >= 2) setStatus("Connected to Axon.");
       failsRef.current = 0;
     } catch {
       failsRef.current += 1;

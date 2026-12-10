@@ -1,4 +1,5 @@
 import { creditError, CREDIT_WARNING } from "@/lib/reliability";
+import { nextAnswer, previousAnswer } from "@/lib/answer-nav";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PHONE_VOICE_RATE } from "@/lib/photo-batch";
 
@@ -354,6 +355,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
         holdSinceRef.current = Date.now();
         const cur = currentFlat[k];
         if (!cur) return;
+        if (cur.stepIdx === 0 || cur.itemIdx !== currentItemIdxRef.current) itemStartedAtRef.current = Date.now();
         currentItemIdxRef.current = cur.itemIdx;
         stepIdxRef.current = cur.stepIdx;
         setCurrentItemIdx(cur.itemIdx);
@@ -439,47 +441,25 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
     setSpeaking(false);
   }, []);
 
-  // NEXT = skip to next QUESTION (item). Loops back to first item at end.
+  const itemStartedAtRef = useRef(0);
+  // NEXT = next answer (status lines skipped); after the last one, replay it.
   const next = useCallback(() => {
-    const flat = flatRef.current;
-    if (flat.length === 0) return;
-    const curItem = currentItemIdxRef.current;
-    // find first flat entry belonging to next item
-    let targetItem = curItem + 1;
-    const totalItems = items.length;
-    if (targetItem >= totalItems) targetItem = 0; // loop
-    const jump = flat.find((f) => f.itemIdx === targetItem);
-    if (!jump) return;
+    if (flatRef.current.length === 0) return;
+    const target = nextAnswer(itemsRef.current, currentItemIdxRef.current);
+    if (!flatRef.current.some((f) => f.itemIdx === target)) return;
     stop();
-    setTimeout(() => playFrom(jump.itemIdx, jump.stepIdx), 80);
-  }, [items.length, stop, playFrom]);
+    setTimeout(() => playFrom(target, 0), 80);
+  }, [stop, playFrom]);
 
-  // PREV = seek back 10 seconds inside the current audio (memorization rewind).
-  // If the current audio has no seekable position (short clip / speech-synth),
-  // fall back to previous spoken step.
+  // PREV = restart this answer from its name; pressed again within 3 s (or
+  // right after it starts) go to the previous answer.
   const prev = useCallback(() => {
-    const a = audioRef.current;
-    if (a && !a.paused && Number.isFinite(a.currentTime) && a.currentTime > 0.5) {
-      const target = Math.max(0, a.currentTime - 10);
-      try {
-        a.currentTime = target;
-        return;
-      } catch { /* fall through */ }
-    }
-    const ii = currentItemIdxRef.current;
-    const si = stepIdxRef.current;
-    const k = findFlatIdx(ii, si);
-    const flat = flatRef.current;
-    if (k <= 0) {
-      stop();
-      setTimeout(() => playFrom(ii, si), 80);
-      return;
-    }
-    const p = flat[k - 1];
-    if (!p) return;
+    if (flatRef.current.length === 0) return;
+    const target = previousAnswer(itemsRef.current, currentItemIdxRef.current, Date.now() - itemStartedAtRef.current);
+    if (!flatRef.current.some((f) => f.itemIdx === target)) return;
     stop();
-    setTimeout(() => playFrom(p.itemIdx, p.stepIdx), 80);
-  }, [findFlatIdx, stop, playFrom]);
+    setTimeout(() => playFrom(target, 0), 80);
+  }, [stop, playFrom]);
 
   // Restart the current question from its first line (Pi "repeat" button).
   const repeatQuestion = useCallback(() => {
@@ -491,7 +471,7 @@ export function useTtsQueue(opts?: { mediaSession?: boolean }) {
 
   // Go back to the start of the previous question (Pi "previous" button).
   const prevQuestion = useCallback(() => {
-    const ii = Math.max(0, currentItemIdxRef.current - 1);
+    const ii = previousAnswer(itemsRef.current, currentItemIdxRef.current, 0);
     if (!flatRef.current.some((f) => f.itemIdx === ii)) return;
     stop();
     setTimeout(() => playFrom(ii, 0), 80);

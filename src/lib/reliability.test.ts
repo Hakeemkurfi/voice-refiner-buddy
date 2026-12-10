@@ -41,3 +41,12 @@ describe("reliability rules", () => {
     expect(creditError("Load failed")).toBe(false);
   });
 });
+import { checkWasPaused as paused } from "./reliability";
+describe("locked phone checks", () => {
+  it("a check frozen by a locked phone is not a connection failure", () => {
+    expect(paused(0, 60_000)).toBe(true);
+  });
+  it("a normal timed-out check still counts", () => {
+    expect(paused(0, 15_500)).toBe(false);
+  });
+});

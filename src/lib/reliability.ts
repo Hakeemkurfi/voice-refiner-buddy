@@ -47,3 +47,7 @@ export function completedBatchDecision(existingPages: number | null, done: numbe
   if (existingPages === null) return "allow";
   return done === existingPages ? "duplicate" : "reject";
 }
+/** A check that took far longer than its own timeout was paused by a locked phone, not lost. */
+export function checkWasPaused(startedAt: number, endedAt: number): boolean {
+  return endedAt - startedAt > CHECK_TIMEOUT_MS + 10_000;
+}

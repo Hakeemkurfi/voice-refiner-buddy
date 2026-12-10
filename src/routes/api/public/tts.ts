@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { spellNumbers } from "@/lib/spoken-numbers";
 import { createHash, createHmac } from "crypto";
 import { Mp3Encoder } from "@breezystack/lamejs";
 
@@ -250,7 +251,8 @@ async function deepseekTts(text: string, voice: string | number | undefined) {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        text,
+        // This voice reads digits in Chinese; numbers are sent as English words.
+        text: spellNumbers(text),
         voice_id: voice === "tide" || voice === "onyx" || voice === "echo" ? "tide" : "stella",
         format: "wav",
         filter_markdown: false,

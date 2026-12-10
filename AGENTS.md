@@ -9,3 +9,4 @@
 - Every voice line has a watchdog (fetch timeout plus a no-progress timer) so a frozen download or player moves on instead of stopping the answer.
 - Keep reliability timing and completed-batch decisions in a browser-safe tested module; reuse identical send confirmations so upload retries remain safe.
 - Readiness tests require an existing paired-device token, use the real AI/voice paths, and describe only checks that actually passed, not future reliability.
+- A page with no numbered question, or an unreadable question list, becomes one whole-page task (WHOLE_PAGE_TASK in src/lib/pi-job.ts) solved from the photo itself, never a skip; the DeepSeek voice gets numbers as English words (src/lib/spoken-numbers.ts) because it reads digits in Chinese.

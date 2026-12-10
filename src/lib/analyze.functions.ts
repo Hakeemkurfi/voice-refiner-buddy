@@ -435,7 +435,7 @@ async function callDeepSeekVision(
     const json = (await res.json()) as { choices?: { message?: { content?: string }; finish_reason?: string }[] };
     const raw = json.choices?.[0]?.message?.content ?? "";
     const parsed = safeParseJsonObject(raw);
-    if (parsed && ((parsed.extractedText ?? "").trim() || (parsed.steps ?? []).length > 0 || parsed.questions?.length)) {
+    if (parsed && ((parsed.extractedText ?? "").trim() || (parsed.steps ?? []).length > 0 || Array.isArray(parsed.questions))) {
       return { ...parsed, incomplete: json.choices?.[0]?.finish_reason === "length" };
     }
     lastError = `DeepSeek ${model} returned nothing usable.`;

@@ -3,14 +3,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { analyzeImage, inventoryPhotoQuestions } from "@/lib/analyze.functions";
-import { REPLACED, skippedPageAnnouncement, skippedQuestionAnnouncement, solvePhotoQuestions, withNetworkRetry, type PhotoQuestion } from "@/lib/photo-batch";
+import { REPLACED, skippedQuestionAnnouncement, solvePhotoQuestions, withNetworkRetry, type PhotoQuestion } from "@/lib/photo-batch";
 import { useTtsQueue } from "@/hooks/use-tts-queue";
 import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
 import { RecentPhotos } from "@/components/recent-photos";
 import { AxonReadiness } from "@/components/axon-readiness";
-import { connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
-import { deliverableItems, itemSpeech, jobStartAnnouncement, skippedNames, STALE_STEP_MS, type JobItem } from "@/lib/pi-job";
+import { CHECK_TIMEOUT_MS, connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
+import { deliverableItems, itemSpeech, jobStartAnnouncement, skippedNames, STALE_STEP_MS, WHOLE_PAGE_TASK, wholePageLabel, type JobItem } from "@/lib/pi-job";
 
 type PiJobRow = { id: number; status: string; pages: number; batch: string | null; photo_ids: number[]; created_at: string; updated_at: string };
 import { Button } from "@/components/ui/button";
@@ -547,9 +547,8 @@ function Index() {
           work.pagesRead = page;
           if (!found.length) {
             if (result.creditWarning) deliver({ id: crypto.randomUUID(), title: "Service warning", steps: [result.creditWarning] });
-            work.skipped.push(`page ${page}`);
-            deliver({ id: crypto.randomUUID(), title: `Page ${page}`, steps: [result.failed ? skippedPageAnnouncement(page, pageCount) : `Page ${page}. No question could be read on this page. Please retake it.`] });
-            continue;
+            // Notes/working with no numbered question, or an unreadable list: solve the whole page.
+            found.push({ label: wholePageLabel(page, pageCount), text: WHOLE_PAGE_TASK, pages: [page] });
           }
           work.questions.push(...found);
         }
@@ -563,7 +562,7 @@ function Index() {
           const images = question.pages.flatMap((p) => { const img = work.images[p - 1]; return img ? [img] : []; });
           const result = await withNetworkRetry(() => analyze({ data: {
             images_b64: images,
-            batchQuestion: question.text,
+            ...(question.text === WHOLE_PAGE_TASK ? { question: WHOLE_PAGE_TASK } : { batchQuestion: question.text }),
             contextText: work.context,
             model: "deepseek",
           } }), { onRetry });
@@ -774,8 +773,8 @@ function Index() {
         if (alive && monitor.connected()) notice("Connected.");
       } catch {
         if (alive) {
-          setPiInfo("Can’t reach Axon right now, trying again…");
           if (monitor.failed(Date.now())) notice("Axon connection lost, reconnecting.");
+          if (monitor.showProblem()) setPiInfo("Can’t reach Axon right now, trying again…");
         }
       } finally { inFlight = false; }
     };
@@ -785,7 +784,7 @@ function Index() {
     const tickOnce = async () => {
       const token = localStorage.getItem("axon-phone-token");
       if (!token) return;
-      const r = await fetch("/api/public/pi-job", { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+      const r = await fetch("/api/public/pi-job", { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) });
       if (r.status === 401) { if (alive) setPiInfo("This phone's pairing was not accepted. Pair again with a new code from your Pi."); return; }
       if (!r.ok) throw new Error("job check failed");
       const d = (await r.json()) as { job: PiJobRow | null; items: JobItem[]; now?: string };

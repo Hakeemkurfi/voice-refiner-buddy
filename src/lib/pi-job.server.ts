@@ -4,8 +4,8 @@
 // request has to stay open while the AI works.
 import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
 import { CREDIT_WARNING, creditError } from "./reliability";
-import { skippedPageAnnouncement, skippedQuestionAnnouncement } from "./photo-batch";
-import { jobIsFinished, MAX_QUESTION_ATTEMPTS, pageSeq, pickNextItem, questionLabel, questionSeq, STALE_STEP_MS, type JobItem } from "./pi-job";
+import { skippedQuestionAnnouncement } from "./photo-batch";
+import { jobIsFinished, MAX_QUESTION_ATTEMPTS, pageSeq, pickNextItem, questionLabel, questionSeq, STALE_STEP_MS, WHOLE_PAGE_TASK, wholePageLabel, type JobItem } from "./pi-job";
 
 function toBase64(bytes: Uint8Array): string {
   let s = "";
@@ -88,6 +88,12 @@ export async function runPiJobStep(jobId: number, cursor: number): Promise<strin
   const stillMine = async () => (await db.from("pi_jobs").select("status").eq("id", job.id).maybeSingle()).data?.status === "running";
 
   if (next.kind === "page") {
+    // No question list (notes/working) or an unreadable list: solve the whole page as one task.
+    const wholePage = async (warning?: string | null) => {
+      await db.from("pi_job_items").upsert([{ job_id: job.id, seq: questionSeq(next.page, 0), kind: "question", page: next.page,
+        label: wholePageLabel(next.page, job.pages), question: WHOLE_PAGE_TASK, pages: [next.page] }], { onConflict: "job_id,seq", ignoreDuplicates: true });
+      await finish({ status: "done", steps: warning ? [warning] : [] });
+    };
     try {
       const photoId = job.photo_ids[next.page - 1] ?? 0;
       const result = await inventoryCore({ images_b64: [await pageImage(photoId)] });
@@ -99,18 +105,21 @@ export async function runPiJobStep(jobId: number, cursor: number): Promise<strin
         await db.from("pi_job_items").upsert(rows, { onConflict: "job_id,seq", ignoreDuplicates: true });
         await finish({ status: "done", steps: [] });
       } else {
-        const say = result.failed ? skippedPageAnnouncement(next.page, job.pages) : `Page ${next.page}. No question could be read on this page. Please retake it.`;
-        await finish({ status: "failed", steps: result.creditWarning ? [result.creditWarning, say] : [say], error: result.failed ? "unreadable" : "no questions" });
+        if (result.failed) console.error(`[pi-job ${job.id}] page ${next.page}: question list unreadable; solving the whole page`);
+        await wholePage(result.creditWarning);
       }
     } catch (e) {
       console.error(`[pi-job ${job.id}] page ${next.page} failed:`, (e as Error).message);
       if (next.attempts + 1 < MAX_QUESTION_ATTEMPTS) await finish({ status: "pending" });
-      else await finish({ status: "failed", steps: [skippedPageAnnouncement(next.page, job.pages)], error: (e as Error).message.slice(0, 300) });
+      else await wholePage();
     }
   } else {
     try {
       const images = await Promise.all(next.pages.map((p: number) => pageImage(job.photo_ids[p - 1] ?? 0)));
-      const out = await analyzeCore({ images_b64: images, batchQuestion: next.question, contextText: job.context, model: "deepseek" });
+      // A whole-page task must read the photo itself; a listed question already has its text.
+      const out = await analyzeCore(next.question === WHOLE_PAGE_TASK
+        ? { images_b64: images, question: WHOLE_PAGE_TASK, contextText: job.context, model: "deepseek" }
+        : { images_b64: images, batchQuestion: next.question, contextText: job.context, model: "deepseek" });
       if (!out.steps.length) throw new Error("no answer returned");
       await finish({ status: "done", steps: out.steps });
     } catch (e) {

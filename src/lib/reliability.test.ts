@@ -2,15 +2,24 @@ import { describe, expect, it } from "bun:test";
 import { completedBatchDecision, connectionMonitor, creditError, primaryAiSignal, PRIMARY_AI_TIMEOUT_MS } from "./reliability";
 
 describe("reliability rules", () => {
-  it("warns once after 20 seconds of failure and announces recovery once", () => {
+  it("warns once only after 60 seconds and 3 failed checks in a row, and announces recovery once", () => {
     const monitor = connectionMonitor();
     expect(monitor.failed(1000)).toBe(false);
-    expect(monitor.failed(20999)).toBe(false);
-    expect(monitor.failed(21000)).toBe(true);
-    expect(monitor.failed(30000)).toBe(false);
+    expect(monitor.showProblem()).toBe(false);
+    expect(monitor.failed(60999)).toBe(false);
+    expect(monitor.showProblem()).toBe(true);
+    expect(monitor.failed(61000)).toBe(true);
+    expect(monitor.failed(70000)).toBe(false);
     expect(monitor.connected()).toBe(true);
     expect(monitor.connected()).toBe(false);
-    expect(monitor.failed(40000)).toBe(false);
+    expect(monitor.failed(80000)).toBe(false);
+  });
+  it("never warns for two failed checks, however long apart (phone locked)", () => {
+    const monitor = connectionMonitor();
+    expect(monitor.failed(0)).toBe(false);
+    expect(monitor.failed(300_000)).toBe(false);
+    monitor.connected();
+    expect(monitor.failed(400_000)).toBe(false);
   });
   it("uses a 45 second abort deadline for the primary AI", () => {
     const original = AbortSignal.timeout;

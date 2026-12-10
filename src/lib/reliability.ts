@@ -1,6 +1,10 @@
 /** Shared timing rules; keep browser warnings and server deadlines testable. */
 export const PRIMARY_AI_TIMEOUT_MS = 45_000;
-export const CONNECTION_WARNING_MS = 20_000;
+/** Spoken "connection lost" only after this long AND several failed checks in a row. */
+export const CONNECTION_WARNING_MS = 60_000;
+export const CONNECTION_WARNING_FAILS = 3;
+/** One check may take this long before it counts as failed (slow phone networks, waking from lock). */
+export const CHECK_TIMEOUT_MS = 15_000;
 export const CREDIT_WARNING = "Axon credits are empty. Check your AI or voice account balance.";
 
 export function primaryAiSignal(): AbortSignal {
@@ -12,19 +16,27 @@ export function creditError(value: unknown): boolean {
   return /\b402\b|out of credits|no credit|insufficient.*(?:balance|quota)|credits are empty/i.test(text);
 }
 
+// One slow or dropped check (a locked phone pauses its requests) is not an outage.
 export function connectionMonitor() {
   let failedAt: number | null = null;
+  let fails = 0;
   let warned = false;
   return {
     failed(now: number): boolean {
       failedAt ??= now;
-      if (warned || now - failedAt < CONNECTION_WARNING_MS) return false;
+      fails++;
+      if (warned || fails < CONNECTION_WARNING_FAILS || now - failedAt < CONNECTION_WARNING_MS) return false;
       warned = true;
       return true;
+    },
+    /** Show "trying again" on screen only after two failed checks in a row. */
+    showProblem(): boolean {
+      return fails >= 2;
     },
     connected(): boolean {
       const recovered = warned;
       failedAt = null;
+      fails = 0;
       warned = false;
       return recovered;
     },

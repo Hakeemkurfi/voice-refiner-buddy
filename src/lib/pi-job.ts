@@ -67,6 +67,19 @@ export function questionLabel(label: string, page: number, pageCount: number): s
   return pageCount > 1 ? `Page ${page}, ${label}` : label;
 }
 
+/**
+ * A page with no separate numbered question (notes, a derivation, working) or a
+ * page whose question list could not be read is never skipped: the whole page
+ * becomes one task, solved or dictated like any other question.
+ */
+export const WHOLE_PAGE_TASK =
+  "No separate numbered question was found on this page. Treat everything written on this page as the task, in reading order. " +
+  "If it contains a problem, solve it completely. If it is notes, a derivation or working, dictate that content line by line exactly as written, " +
+  "correcting any mathematical error you find. Follow the usual dictation rules and any handwritten mode codes. No introduction and no closing remarks.";
+export function wholePageLabel(page: number, pageCount: number): string {
+  return pageCount > 1 ? `Page ${page}` : "This page";
+}
+
 export function jobStartAnnouncement(pageCount: number): string {
   return pageCount > 1 ? `${pageCount} pages received. Solving page 1 first.` : "Photo received. Solving now.";
 }

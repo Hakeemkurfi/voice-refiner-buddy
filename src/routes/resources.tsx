@@ -7,6 +7,7 @@ import {
   deleteResource,
   searchResources,
 } from "@/lib/resources.functions";
+import circuitExamSource from "@/assets/circuit-exam-source.pdf.asset.json";
 
 export const Route = createFileRoute("/resources")({
   component: ResourcesPage,
@@ -189,6 +190,40 @@ function ResourcesPage() {
             and still answers normally when nothing relevant is found.
           </p>
         </header>
+
+        <section className="rounded-xl border border-primary/30 bg-primary/5 p-5 space-y-3">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-primary">Exam preparation</p>
+            <h2 className="mt-1 text-lg font-semibold">Fundamentals of Electric Circuits</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              All 93 source pages, with independently checked, complete exam-ready solutions and
+              physical circuit-drawing directions. Each problem is indexed separately for Axon.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="/study-packs/circuit-exam/checked-reference.md"
+              target="_blank"
+              className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
+            >
+              Open checked solutions
+            </a>
+            <a
+              href={circuitExamSource.url}
+              target="_blank"
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm"
+            >
+              Open original 93-page PDF
+            </a>
+            <a
+              href="/study-packs/circuit-exam/four-day-practice.md"
+              target="_blank"
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm"
+            >
+              Four-day practice plan
+            </a>
+          </div>
+        </section>
 
         <section className="rounded-xl border border-border bg-card p-5 space-y-4">
           <h2 className="font-medium">Add material</h2>

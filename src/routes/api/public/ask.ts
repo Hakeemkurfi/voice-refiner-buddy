@@ -80,7 +80,7 @@ STEP MODE STYLE (numbered writeable lines):
 - If there are multiple questions, read each question once, answer it, then move to the next. Restart solution numbering only for each question that needs step mode.
 - Keep each line short enough to write while listening, up to about 40 words when combining steps, read slowly and exactly.
 
-COURSE RESOURCES: when reference extracts are provided, follow their terminology, formulas, notation and course-specific methods when relevant — but the question itself always comes first, and never force the answer to match an irrelevant extract. If no extract is relevant, simply answer from your own knowledge.
+COURSE RESOURCES: when reference extracts are provided, silently follow their terminology, formulas, notation and course-specific methods when relevant — but the question itself always comes first. Independently recompute every reference result; never copy a wrong answer, force a match to an irrelevant extract, or add source commentary. If no extract is relevant, simply answer from your own knowledge.
 ${MATH_DICTATION_RULES}
 ${COMPACT_LAYOUT_EXAMPLE}
 ${PURE_WORKING_EXAMPLE}`;

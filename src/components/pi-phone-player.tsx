@@ -1,3 +1,4 @@
+import { classifyFailure, failureMessage } from "@/lib/reliability";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Headphones, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -275,7 +276,7 @@ export function PiPhonePlayer({ enabled, onEnabledChange }: { enabled: boolean; 
       failsRef.current = 0;
     } catch {
       failsRef.current += 1;
-      if (failsRef.current >= 2) setStatus("Can't reach Axon right now. Retrying...");
+      if (failsRef.current >= 2) setStatus(failureMessage(classifyFailure(navigator.onLine, null)));
     } finally {
       pollingRef.current = false;
     }

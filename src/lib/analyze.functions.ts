@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { COMPACT_LAYOUT_EXAMPLE, MATH_DICTATION_RULES, PURE_WORKING_EXAMPLE, repeatDictationSteps } from "./math-dictation";
+import { COMPACT_LAYOUT_EXAMPLE, MATH_DICTATION_RULES, PURE_WORKING_EXAMPLE, repeatDictationSteps, needsDrawing, hasDrawLines, DRAWING_REQUIRED } from "./math-dictation";
 import { validatePhotoQuestions, type PhotoQuestion } from "./photo-batch";
 import { primaryAiSignal, creditError, CREDIT_WARNING } from "./reliability";
 
@@ -599,6 +599,17 @@ export const analyzeImage = createServerFn({ method: "POST" })
   .handler(async ({ data }) => analyzeCore(data));
 
 export async function analyzeCore(data: z.infer<typeof Input>) {
+  const first = await analyzeOnce(data);
+  const asked = [data.batchQuestion, data.question, first.extractedText].join(" ");
+  if (!needsDrawing(asked) || hasDrawLines(first.steps)) return first;
+  // A "draw" question answered without Draw lines: solve once more, insisting on the drawing.
+  try {
+    const again = await analyzeOnce({ ...data, contextText: `${DRAWING_REQUIRED}\n${data.contextText ?? ""}`.slice(0, 12000) });
+    return hasDrawLines(again.steps) ? again : first;
+  } catch { return first; }
+}
+
+async function analyzeOnce(data: z.infer<typeof Input>) {
     const geminiKey = process.env.GEMINI_API_KEY;
     const lovableKey = process.env.LOVABLE_API_KEY;
     const deepseekKey = process.env.DEEPSEEK_API_KEY;

@@ -76,3 +76,12 @@ export function repeatDictationSteps(steps: readonly string[]): string[] {
 export function repeatDictationLines(text: string): string {
   return repeatDictationSteps([text])[0] ?? "";
 }
+
+/** A question that asks for a drawing (circuit, phasor diagram, graph, sketch). */
+export function needsDrawing(question: string | null | undefined): boolean {
+  return /\b(?:draw|redraw|sketch|plot|graph|diagram|phasor\s+(?:graph|diagram))\b/i.test(question ?? "");
+}
+export function hasDrawLines(steps: readonly string[]): boolean {
+  return steps.some((s) => /^\s*Draw\s+line\b/i.test(s));
+}
+export const DRAWING_REQUIRED = "MANDATORY: this question asks for a drawing. Before any calculation, give the complete drawing as numbered Draw line items with physical directions (start point, move left, right, up or down, each component symbol, labels, polarities, arrows). Do not skip the drawing.";

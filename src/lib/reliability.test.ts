@@ -50,3 +50,8 @@ describe("locked phone checks", () => {
     expect(paused(0, 15_500)).toBe(false);
   });
 });
+
+import { classifyFailure } from "./reliability";
+it("offline phone is reported as offline", () => { expect(classifyFailure(false, null)).toBe("offline"); });
+it("dropped request on an online phone is weak signal", () => { expect(classifyFailure(true, null)).toBe("weak"); });
+it("server 500 is Axon's problem", () => { expect(classifyFailure(true, 503)).toBe("server"); });

@@ -9,7 +9,7 @@ import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
 import { RecentPhotos } from "@/components/recent-photos";
 import { AxonReadiness } from "@/components/axon-readiness";
-import { CHECK_TIMEOUT_MS, checkWasPaused, connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
+import { CHECK_TIMEOUT_MS, checkWasPaused, classifyFailure, failureMessage, connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
 import { withSpokenLabel } from "@/lib/answer-nav";
 import { deliverableItems, itemSpeech, jobStartAnnouncement, skippedNames, STALE_STEP_MS, WHOLE_PAGE_TASK, wholePageLabel, type JobItem } from "@/lib/pi-job";
 
@@ -673,6 +673,7 @@ function Index() {
   const [piCamera, setPiCamera] = useState(false);
   const piCameraRef = useRef(false);
   const [piInfo, setPiInfo] = useState("");
+  const [connLog, setConnLog] = useState<string[]>([]);
   const piGotRef = useRef("");
   const piJobSeenRef = useRef<number | null>(null);
   const phoneJobIdRef = useRef(0);
@@ -775,11 +776,13 @@ function Index() {
         await tickOnce();
         if (alive && problemShown) { problemShown = false; setPiInfo("Connected to Axon. Answers continue where they stopped."); }
         if (alive && monitor.connected()) notice("Connected.");
-      } catch {
+      } catch (err) {
         // A check frozen by a locked phone is a pause, not a lost connection.
         if (alive && !checkWasPaused(startedAt, Date.now())) {
+          const kind = classifyFailure(navigator.onLine, (err as { status?: number })?.status ?? null);
+          setConnLog((log) => [`${new Date().toLocaleTimeString()} · ${kind === "offline" ? "phone offline" : kind === "server" ? "Axon server error" : "weak signal (request dropped)"}`, ...log].slice(0, 10));
           if (monitor.failed(Date.now())) notice("Axon connection lost, reconnecting.");
-          if (monitor.showProblem()) { problemShown = true; setPiInfo("Can’t reach Axon right now, trying again…"); }
+          if (monitor.showProblem()) { problemShown = true; setPiInfo(failureMessage(kind)); }
         }
       } finally { inFlight = false; }
     };
@@ -791,7 +794,7 @@ function Index() {
       if (!token) return;
       const r = await fetch("/api/public/pi-job", { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) });
       if (r.status === 401) { if (alive) setPiInfo("This phone's pairing was not accepted. Pair again with a new code from your Pi."); return; }
-      if (!r.ok) throw new Error("job check failed");
+      if (!r.ok) throw Object.assign(new Error("job check failed"), { status: r.status });
       const d = (await r.json()) as { job: PiJobRow | null; items: JobItem[]; now?: string };
       if (!alive) return;
       const job = d.job;
@@ -872,7 +875,8 @@ function Index() {
     const wake = () => { if (document.visibilityState !== "hidden") { woke = true; timed(); } };
     document.addEventListener("visibilitychange", wake);
     window.addEventListener("focus", wake);
-    return () => { alive = false; clearInterval(t); ttsRef.current.setIdleTick(null); document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); };
+    window.addEventListener("online", wake);
+    return () => { alive = false; clearInterval(t); ttsRef.current.setIdleTick(null); document.removeEventListener("visibilitychange", wake); window.removeEventListener("focus", wake); window.removeEventListener("online", wake); };
   }, [piCamera, phoneJob]);
   // Class notes are used by the server when it solves Pi batches.
   useEffect(() => {
@@ -1269,6 +1273,12 @@ function Index() {
             <Button variant={piCamera ? "default" : "outline"} onClick={togglePiCamera}>
               <Camera className="h-4 w-4" /> {piCamera ? "Stop Pi camera" : "Use Pi camera"}
             </Button>
+            {connLog.length > 0 && (
+              <details className="sm:col-span-2 text-xs text-muted-foreground">
+                <summary>Connection log ({connLog.length})</summary>
+                <ul className="mt-1 space-y-0.5">{connLog.map((l, i) => <li key={i}>{l}</li>)}</ul>
+              </details>
+            )}
             {piInfo && (
               <p role="status" className="sm:col-span-2 rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">{piInfo}</p>
             )}

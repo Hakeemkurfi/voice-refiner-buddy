@@ -51,3 +51,16 @@ export function completedBatchDecision(existingPages: number | null, done: numbe
 export function checkWasPaused(startedAt: number, endedAt: number): boolean {
   return endedAt - startedAt > CHECK_TIMEOUT_MS + 10_000;
 }
+
+export type CheckFailure = "offline" | "weak" | "server";
+/** Why a check failed: phone offline, request dropped/timed out (weak signal), or Axon's server error. */
+export function classifyFailure(online: boolean, status: number | null): CheckFailure {
+  if (!online) return "offline";
+  if (status !== null && status >= 500) return "server";
+  return "weak";
+}
+export function failureMessage(kind: CheckFailure): string {
+  if (kind === "offline") return "Your phone is offline. Answers continue when it reconnects.";
+  if (kind === "server") return "Axon's server had a problem. Trying again…";
+  return "Weak signal on your phone, still trying…";
+}

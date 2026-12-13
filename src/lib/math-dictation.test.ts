@@ -49,3 +49,13 @@ describe("every working line is spoken twice", () => {
       .toBe("Line one: a equals 2.\nRepeat line one: a equals 2.\nLine two: b equals 5.\nRepeat line two: b equals 5.");
   });
 });
+
+import { needsDrawing, hasDrawLines } from "./math-dictation";
+test("draw questions need drawing", () => {
+  expect(needsDrawing("Draw the phasor graph.")).toBe(true);
+  expect(needsDrawing("Please find Rab.")).toBe(false);
+});
+test("drawing detected only from Draw lines", () => {
+  expect(hasDrawLines(["Solution.", "Draw line one: start at a."])).toBe(true);
+  expect(hasDrawLines(["Line one: R equals 2."])).toBe(false);
+});

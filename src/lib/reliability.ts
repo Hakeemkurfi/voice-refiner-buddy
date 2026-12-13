@@ -75,3 +75,9 @@ export function piStatusLine(seenAt: string | null, pending: number, now: number
   if (now - seen > PI_OFFLINE_MS) return `Pi offline since ${time}${pending ? `, ${pending} photo${pending > 1 ? "s" : ""} waiting to send` : ""}. Check the Pi's Wi-Fi.`;
   return pending ? `Pi online, ${pending} photo${pending > 1 ? "s" : ""} waiting to send.` : "Pi online, 0 photos waiting.";
 }
+
+/** Pi-chosen unique photo ID: resending the same ID is acknowledged as a duplicate, never stored twice. */
+export const PHOTO_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
+export function photoIdOk(id: string): boolean {
+  return PHOTO_ID_RE.test(id);
+}

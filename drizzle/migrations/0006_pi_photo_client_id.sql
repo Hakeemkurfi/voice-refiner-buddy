@@ -1,0 +1,2 @@
+ALTER TABLE public.pi_photos ADD COLUMN IF NOT EXISTS client_id text;
+CREATE UNIQUE INDEX IF NOT EXISTS pi_photos_device_client_id_key ON public.pi_photos (device_id, client_id) WHERE client_id IS NOT NULL;

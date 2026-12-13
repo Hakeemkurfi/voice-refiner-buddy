@@ -43,6 +43,13 @@
       "when": 1797142260391,
       "tag": "0005_pi_heartbeat",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797159741331,
+      "tag": "0006_pi_photo_client_id",
+      "breakpoints": true
     }
   ]
 }

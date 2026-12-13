@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { constantTimeEqual, deviceIdSchema } from "@/lib/pi-answer";
-import { completedBatchDecision } from "@/lib/reliability";
+import { completedBatchDecision, photoIdOk } from "@/lib/reliability";
 
 // Pi camera -> phone. The Pi only captures and uploads the ORIGINAL JPEG
 // (X-Axon-Pi-Key). The paired phone (X-Axon-Device-Token) downloads it and
@@ -9,7 +9,7 @@ import { completedBatchDecision } from "@/lib/reliability";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-Axon-Pi-Key, X-Axon-Device-Token",
+  "Access-Control-Allow-Headers": "Content-Type, X-Axon-Pi-Key, X-Axon-Device-Token, X-Axon-Photo-Id",
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...CORS } });
@@ -111,6 +111,12 @@ export const Route = createFileRoute("/api/public/pi-photo")({
           return json({ ok: true, batch, pages: n });
         }
         if (batch && (!Number.isInteger(page) || page < 1 || page > 20)) return json({ error: "page must be 1-20" }, 400);
+        const photoId = request.headers.get("x-axon-photo-id");
+        if (photoId !== null && !photoIdOk(photoId)) return json({ error: "X-Axon-Photo-Id must be 8-64 letters, digits, - or _" }, 400);
+        if (photoId) {
+          const { data: seen } = await (await admin()).from("pi_photos").select("id").eq("device_id", device.data).eq("client_id", photoId).maybeSingle();
+          if (seen) return json({ ok: true, photo_id: seen.id, client_id: photoId, duplicate: true });
+        }
         const bytes = new Uint8Array(await request.arrayBuffer());
         if (bytes.length < 1000 || bytes.length > MAX_BYTES) return json({ error: "photo empty or larger than 15 MB" }, 400);
         if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return json({ error: "not a JPEG" }, 400);
@@ -118,7 +124,12 @@ export const Route = createFileRoute("/api/public/pi-photo")({
         const path = batch ? `${device.data}/${Date.now()}__${batch}__${page}.jpg` : `${device.data}/${Date.now()}.jpg`;
         const up = await db.storage.from("pi-photos").upload(path, bytes, { contentType: "image/jpeg", upsert: false });
         if (up.error) return json({ error: "upload failed" }, 500);
-        const { data: row, error } = await db.from("pi_photos").insert({ device_id: device.data, path, bytes: bytes.length }).select("id").single();
+        const { data: row, error } = await db.from("pi_photos").insert({ device_id: device.data, path, bytes: bytes.length, client_id: photoId || null }).select("id").single();
+        if (error?.code === "23505" && photoId) {
+          await db.storage.from("pi-photos").remove([path]);
+          const { data: seen } = await db.from("pi_photos").select("id").eq("device_id", device.data).eq("client_id", photoId).maybeSingle();
+          return json({ ok: true, photo_id: seen?.id ?? null, client_id: photoId, duplicate: true });
+        }
         void db.from("pi_devices").update({ pi_seen_at: new Date().toISOString() }).eq("device_id", device.data).then(() => undefined);
         if (error || !row) return json({ error: "save failed" }, 500);
         // Keep only the last 40 photos per device.
@@ -135,7 +146,7 @@ export const Route = createFileRoute("/api/public/pi-photo")({
             console.error("pi job start failed:", (e as Error).message);
           }
         }
-        return json({ ok: true, photo_id: row.id, bytes: bytes.length });
+        return json({ ok: true, photo_id: row.id, client_id: photoId || null, bytes: bytes.length });
       },
     },
   },

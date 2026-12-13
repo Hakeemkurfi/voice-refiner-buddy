@@ -382,6 +382,7 @@ export type Database = {
       pi_photos: {
         Row: {
           bytes: number
+          client_id: string | null
           created_at: string
           device_id: string
           id: number
@@ -390,6 +391,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           bytes: number
+          client_id?: string | null
           created_at?: string
           device_id: string
           id?: number
@@ -397,6 +399,7 @@ export type Database = {
         }
         Update: {
           bytes?: number
+          client_id?: string | null
           created_at?: string
           device_id?: string
           id?: number

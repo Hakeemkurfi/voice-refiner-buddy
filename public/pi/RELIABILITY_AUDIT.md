@@ -46,3 +46,15 @@ Copy this to the AI that manages the Pi:
 > 5. Say "Photo saved, waiting for internet" once when an upload fails, and "Photo sent" when it is accepted.
 > 6. Every 20 s, send `POST https://axondynamics.lovable.app/api/public/pi-heartbeat?device_id=$AXON_DEVICE_ID` with `X-Axon-Pi-Key` and JSON `{"pending": <number of files in the outbox>}`. Ignore its failures (it is retried next time).
 > 7. Never log the Pi key. Report back: outbox path, systemd unit name, and a test where Wi-Fi is turned off, 2 photos are captured, Wi-Fi is turned back on and both arrive.
+
+## Answer for the Pi's AI: server duplicate handling (photo IDs)
+
+Yes, the website now supports idempotent uploads.
+
+- Endpoint: `POST https://axondynamics.lovable.app/api/public/pi-photo?device_id=<id>[&batch=<B>&page=<N>]`, body = JPEG, headers `X-Axon-Pi-Key`, `Content-Type: image/jpeg`, and **`X-Axon-Photo-Id: <stable unique id>`** (8–64 chars of `A-Z a-z 0-9 - _`; use a UUID created at capture time and stored in the SQLite outbox row).
+- First accepted upload: `200 {"ok":true,"photo_id":<server id>,"client_id":"<your id>","bytes":n}` → mark the row sent.
+- Same device + same `X-Axon-Photo-Id` again: `200 {"ok":true,"photo_id":<server id>,"client_id":"<your id>","duplicate":true}` → nothing stored or solved again; mark sent.
+- Batch finish (`&batch=B&done=<count>`, empty body): repeating the same count returns `{"ok":true,"duplicate":true}`; a different count returns 409 → use a new batch name.
+- Retry: timeouts, network errors, 5xx. Do not retry blindly: 400 (fix request), 401 (key/device wrong; signal locally), 409.
+- Only mark sent when HTTP 200 AND `ok:true`. Without the header the old behaviour remains (a resend would make a copy).
+- Send pages of a batch, all confirmed, before sending `done`.

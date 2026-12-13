@@ -222,6 +222,13 @@ function ResourcesPage() {
             >
               Four-day practice plan
             </a>
+            <a
+              href="/study-packs/circuit-exam/source-corrections.md"
+              target="_blank"
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm"
+            >
+              Corrections to supplied answers
+            </a>
           </div>
         </section>
 

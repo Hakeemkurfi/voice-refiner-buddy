@@ -1,6 +1,6 @@
 # Exam preparation
-- [ ] Build a checked English 93-page circuit-exam pack: complete solutions, exact drawing directions, page references and no side talk.
-- [ ] Index each checked circuit problem separately for Axon retrieval and verify representative answers.
+- [x] Build a checked English 93-page circuit-exam pack: complete solutions, exact drawing directions, page references and no side talk.
+- [x] Index each checked circuit problem separately for Axon retrieval and verify representative answers.
 - [x] Approved reliability audit: connection warning, wake catch-up, 45-second primary deadline, completed-batch protection, credit errors and readiness test.
 - [ ] Pi reliability inspection and real locked-iPhone/four-page trial — requires the owner's Pi assistant and hardware.
 - [x] Show and save latest submitted phone photos; further reduce narrated working without changing correctness or pen codes.

@@ -55,3 +55,8 @@ import { classifyFailure } from "./reliability";
 it("offline phone is reported as offline", () => { expect(classifyFailure(false, null)).toBe("offline"); });
 it("dropped request on an online phone is weak signal", () => { expect(classifyFailure(true, null)).toBe("weak"); });
 it("server 500 is Axon's problem", () => { expect(classifyFailure(true, 503)).toBe("server"); });
+import { piStatusLine } from "./reliability";
+it("Pi silent for over a minute is offline with its waiting photos", () => {
+  expect(piStatusLine(new Date(0).toISOString(), 2, 120_000)).toMatch(/^Pi offline since .*2 photos waiting/);
+});
+it("Pi online with nothing waiting", () => { expect(piStatusLine(new Date(0).toISOString(), 0, 5_000)).toBe("Pi online, 0 photos waiting."); });

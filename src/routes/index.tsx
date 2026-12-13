@@ -9,7 +9,7 @@ import { PiPhonePlayer } from "@/components/pi-phone-player";
 import { InstantCamera } from "@/components/instant-camera";
 import { RecentPhotos } from "@/components/recent-photos";
 import { AxonReadiness } from "@/components/axon-readiness";
-import { CHECK_TIMEOUT_MS, checkWasPaused, classifyFailure, failureMessage, connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
+import { CHECK_TIMEOUT_MS, checkWasPaused, classifyFailure, failureMessage, piStatusLine, connectionMonitor, creditError, CREDIT_WARNING } from "@/lib/reliability";
 import { withSpokenLabel } from "@/lib/answer-nav";
 import { deliverableItems, itemSpeech, jobStartAnnouncement, skippedNames, STALE_STEP_MS, WHOLE_PAGE_TASK, wholePageLabel, type JobItem } from "@/lib/pi-job";
 
@@ -674,6 +674,7 @@ function Index() {
   const piCameraRef = useRef(false);
   const [piInfo, setPiInfo] = useState("");
   const [connLog, setConnLog] = useState<string[]>([]);
+  const [piState, setPiState] = useState<string | null>(null);
   const piGotRef = useRef("");
   const piJobSeenRef = useRef<number | null>(null);
   const phoneJobIdRef = useRef(0);
@@ -795,8 +796,9 @@ function Index() {
       const r = await fetch("/api/public/pi-job", { headers: { "X-Axon-Device-Token": token }, cache: "no-store", signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) });
       if (r.status === 401) { if (alive) setPiInfo("This phone's pairing was not accepted. Pair again with a new code from your Pi."); return; }
       if (!r.ok) throw Object.assign(new Error("job check failed"), { status: r.status });
-      const d = (await r.json()) as { job: PiJobRow | null; items: JobItem[]; now?: string };
+      const d = (await r.json()) as { job: PiJobRow | null; items: JobItem[]; now?: string; pi?: { seen_at: string | null; pending: number } };
       if (!alive) return;
+      setPiState(d.pi ? piStatusLine(d.pi.seen_at, d.pi.pending, d.now ? Date.parse(d.now) : Date.now()) : null);
       const job = d.job;
       const follow = piJobRef.current;
       if (piJobSeenRef.current === null) {
@@ -1273,6 +1275,7 @@ function Index() {
             <Button variant={piCamera ? "default" : "outline"} onClick={togglePiCamera}>
               <Camera className="h-4 w-4" /> {piCamera ? "Stop Pi camera" : "Use Pi camera"}
             </Button>
+            {piCamera && piState && <p className="sm:col-span-2 text-xs text-muted-foreground">{piState}</p>}
             {connLog.length > 0 && (
               <details className="sm:col-span-2 text-xs text-muted-foreground">
                 <summary>Connection log ({connLog.length})</summary>

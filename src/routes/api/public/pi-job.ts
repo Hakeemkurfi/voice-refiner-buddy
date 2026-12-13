@@ -17,8 +17,8 @@ async function device(request: Request) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tok));
   const hash = Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.from("pi_devices").select("device_id").eq("token_hash", hash).maybeSingle();
-  return data ? { id: data.device_id, db: supabaseAdmin } : null;
+  const { data } = await supabaseAdmin.from("pi_devices").select("device_id, pi_seen_at, pi_pending").eq("token_hash", hash).maybeSingle();
+  return data ? { id: data.device_id, db: supabaseAdmin, pi: { seen_at: data.pi_seen_at, pending: data.pi_pending } } : null;
 }
 
 const Post = z.discriminatedUnion("action", [
@@ -35,10 +35,10 @@ export const Route = createFileRoute("/api/public/pi-job")({
         if (!dev) return json({ error: "not paired" }, 401);
         const { data: job } = await dev.db.from("pi_jobs").select("id, status, pages, batch, photo_ids, created_at, updated_at")
           .eq("device_id", dev.id).neq("status", "pending").order("id", { ascending: false }).limit(1).maybeSingle();
-        if (!job) return json({ job: null, items: [] });
+        if (!job) return json({ job: null, items: [], pi: dev.pi, now: new Date().toISOString() });
         const { data: items } = await dev.db.from("pi_job_items").select("id, seq, kind, page, label, status, attempts, steps, started_at")
           .eq("job_id", job.id).order("seq");
-        return json({ job, items: items ?? [], now: new Date().toISOString() });
+        return json({ job, items: items ?? [], pi: dev.pi, now: new Date().toISOString() });
       },
       POST: async ({ request }) => {
         const dev = await device(request);

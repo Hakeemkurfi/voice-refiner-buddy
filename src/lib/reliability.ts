@@ -64,3 +64,14 @@ export function failureMessage(kind: CheckFailure): string {
   if (kind === "server") return "Axon's server had a problem. Trying again…";
   return "Weak signal on your phone, still trying…";
 }
+
+/** Pi counts as offline when it has not checked in for this long. */
+export const PI_OFFLINE_MS = 60_000;
+/** What the phone shows about the Pi; null when the Pi never sent a heartbeat. */
+export function piStatusLine(seenAt: string | null, pending: number, now: number): string | null {
+  if (!seenAt) return null;
+  const seen = Date.parse(seenAt);
+  const time = new Date(seen).toLocaleTimeString();
+  if (now - seen > PI_OFFLINE_MS) return `Pi offline since ${time}${pending ? `, ${pending} photo${pending > 1 ? "s" : ""} waiting to send` : ""}. Check the Pi's Wi-Fi.`;
+  return pending ? `Pi online, ${pending} photo${pending > 1 ? "s" : ""} waiting to send.` : "Pi online, 0 photos waiting.";
+}

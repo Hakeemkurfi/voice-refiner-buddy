@@ -119,6 +119,7 @@ export const Route = createFileRoute("/api/public/pi-photo")({
         const up = await db.storage.from("pi-photos").upload(path, bytes, { contentType: "image/jpeg", upsert: false });
         if (up.error) return json({ error: "upload failed" }, 500);
         const { data: row, error } = await db.from("pi_photos").insert({ device_id: device.data, path, bytes: bytes.length }).select("id").single();
+        void db.from("pi_devices").update({ pi_seen_at: new Date().toISOString() }).eq("device_id", device.data).then(() => undefined);
         if (error || !row) return json({ error: "save failed" }, 500);
         // Keep only the last 40 photos per device.
         const { data: old } = await db.from("pi_photos").select("id, path").eq("device_id", device.data).order("id", { ascending: false }).range(40, 200);

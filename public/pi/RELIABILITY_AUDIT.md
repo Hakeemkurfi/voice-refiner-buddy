@@ -34,3 +34,15 @@ Return: PASS/FAIL/NOT TESTED for each item, safe evidence, actual paths/service 
 - Completed-batch protection uses retained completion markers. Use unique batch names even after old captures are removed. Check-then-write is not an atomic lock against concurrent Pi uploads; serialize upload/send on the Pi.
 - Keep a human-readable copy of questions and an independent way to verify important answers. Do not depend on AI as the only source for high-stakes academic work.
 - Existing scan results reported no findings, but no recent deep scan was available during this audit. Run a deep scan from the Security tab; this audit does not establish that the app is secure.
+## Prompt for the Pi's AI: never lose a capture (outbox + heartbeat)
+
+Copy this to the AI that manages the Pi:
+
+> Change the capture upload so no photo is ever lost when Wi-Fi drops.
+> 1. On every capture (single or batch page), first write the JPEG to `/home/pi/axon-outbox/<unix-ms>__<batch-or-single>__<page>.jpg` (and a `done__<batch>__<count>` marker file for a batch Send), fsync, then beep "saved".
+> 2. A background uploader sends outbox files oldest first, keeping the same `batch` and `page` query values, to `POST https://axondynamics.lovable.app/api/public/pi-photo?device_id=$AXON_DEVICE_ID[&batch=B&page=N | &done=COUNT]` with `X-Axon-Pi-Key`. Use connect timeout 10 s, read timeout 60 s.
+> 3. Delete a file only when the reply is HTTP 200 with JSON `ok:true`, or HTTP 409 / `duplicate:true` (already accepted). On any other failure, keep it and retry: every 5 s for the first minute, then every 15 s, forever, also after reboot (start the uploader from systemd).
+> 4. Never send a `done` marker before every page of that batch has been accepted.
+> 5. Say "Photo saved, waiting for internet" once when an upload fails, and "Photo sent" when it is accepted.
+> 6. Every 20 s, send `POST https://axondynamics.lovable.app/api/public/pi-heartbeat?device_id=$AXON_DEVICE_ID` with `X-Axon-Pi-Key` and JSON `{"pending": <number of files in the outbox>}`. Ignore its failures (it is retried next time).
+> 7. Never log the Pi key. Report back: outbox path, systemd unit name, and a test where Wi-Fi is turned off, 2 photos are captured, Wi-Fi is turned back on and both arrive.

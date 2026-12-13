@@ -1,0 +1,1 @@
+ALTER TABLE public.pi_devices ADD COLUMN IF NOT EXISTS pi_seen_at timestamptz, ADD COLUMN IF NOT EXISTS pi_pending integer NOT NULL DEFAULT 0;

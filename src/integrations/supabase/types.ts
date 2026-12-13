@@ -227,6 +227,8 @@ export type Database = {
           created_at: string
           device_id: string
           paired_at: string | null
+          pi_pending: number
+          pi_seen_at: string | null
           token_hash: string | null
         }
         ComputedFields: never
@@ -236,6 +238,8 @@ export type Database = {
           created_at?: string
           device_id: string
           paired_at?: string | null
+          pi_pending?: number
+          pi_seen_at?: string | null
           token_hash?: string | null
         }
         Update: {
@@ -244,6 +248,8 @@ export type Database = {
           created_at?: string
           device_id?: string
           paired_at?: string | null
+          pi_pending?: number
+          pi_seen_at?: string | null
           token_hash?: string | null
         }
         Relationships: []

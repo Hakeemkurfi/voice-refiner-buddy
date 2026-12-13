@@ -62,6 +62,7 @@ it("Pi silent for over a minute is offline with its waiting photos", () => {
 it("Pi online with nothing waiting", () => { expect(piStatusLine(new Date(0).toISOString(), 0, 5_000)).toBe("Pi online, 0 photos waiting."); });
 
 import { photoIdOk } from "./reliability";
+import { test } from "bun:test";
 test("Pi photo IDs: UUIDs accepted, short or unsafe IDs rejected", () => {
   expect(photoIdOk("3f2b1c9e-8a7d-4e6f-9b0a-1c2d3e4f5a6b")).toBe(true);
   expect(photoIdOk("abc")).toBe(false);

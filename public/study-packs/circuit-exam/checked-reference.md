@@ -8,9 +8,10 @@ Source: Totalproblems_adn_support_for_exams.pdf. Original PDF page numbers are r
 The slides show \(U=10\,\mathrm V\), \(I=1\,\mathrm A\), and the powers of the \(10\,\Omega\) resistor and \(10\,\mathrm V\) source. No separate question sentence is printed.
 
 ### Circuit-drawing directions
-Place node \(A\) at 12 o’clock and node \(B\) at 6 o’clock. Draw two parallel branches:
-- Right: \(10\,\Omega\), current \(I\) downward from \(A\) to \(B\).
-- Left: \(10\,\mathrm V\) source, \(+\) at \(A\), \(-\) at \(B\).
+Draw a rectangle, about twice as wide as tall.
+- Left vertical line, at its centre: a small circle on the line, + on the top side and − on the bottom side, write \(10\,\mathrm V\) beside it.
+- Right vertical line, at its centre: a small box on the line, write \(10\,\Omega\) beside it.
+- Put a dot on the top line, label it \(A\), and a dot on the bottom line, label it \(B\). Draw current \(I\) downward on the right vertical line, from \(A\) to \(B\).
 
 Mark \(U=V_A-V_B\). Actual source current is upward; a downward reference current is \(-I\).
 
@@ -40,10 +41,11 @@ P_{us}=\underline{\hspace{1.5cm}}\ \mathrm W\quad\text{(supplied)}.
 Options: **A:** 0, **B:** 1, **C:** 2, **D:** 4.
 
 ### Circuit-drawing directions
-Place \(a\) above \(b\). Draw three parallel branches:
-- Left, from \(b\) upward: \(2\,\mathrm A\) current source pointing toward 12 o’clock, then \(1\,\Omega\), ending at \(a\).
-- Centre: \(2\,\Omega\).
-- Right: \(4\,\mathrm V\) source, \(+\) at \(a\), \(-\) at \(b\).
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches.
+- Left vertical line, lower half: a small circle with an arrow inside pointing up, write \(2\,\mathrm A\) beside it; upper half: a small box on the line, write \(1\,\Omega\) beside it.
+- Middle vertical line, at its centre: a small box on the line, write \(2\,\Omega\) beside it.
+- Right vertical line, at its centre: a small circle on the line, + on the top side and − on the bottom side, write \(4\,\mathrm V\) beside it.
+- Put a dot on the top line labelled \(a\) and a dot on the bottom line labelled \(b\).
 
 Define voltage-source current \(i_s\) downward.
 
@@ -70,14 +72,11 @@ P_{us}=-4i_s=\boxed{0\,\mathrm W}.
 Find \(U_1,U_2,U_3,U_4\) with the printed polarities.
 
 ### Circuit-drawing directions
-Place nodes \(1,2,3\) horizontally from 9 to 3 o’clock, common node \(0\) below them, and node \(t\) above node \(2\). Draw:
-- \(1-t\): element labelled \(4\,\mathrm V\), \(+\) at \(1\), \(-\) at \(t\).
-- \(t-3\): element labelled \(U_3\), \(+\) at \(t\), \(-\) at \(3\).
-- \(1-2\): element labelled \(U_1\), \(-\) at \(1\), \(+\) at \(2\).
-- \(2-3\): element labelled \(8\,\mathrm V\), \(+\) at \(2\), \(-\) at \(3\).
-- \(1-0\): element labelled \(2\,\mathrm V\), \(+\) above.
-- \(2-0\): element labelled \(U_2\), \(+\) above.
-- \(3-0\): element labelled \(U_4\), \(+\) above.
+Draw two rectangles side by side sharing the middle vertical line, with a second pair of rectangles directly above them. Erase the upper half of the middle vertical line: there must be no connection between \(t\) and \(2\).
+- Put a dot at each junction. Label the middle horizontal line's left end \(1\), centre \(2\), and right end \(3\); label the top line's centre \(t\), and the common bottom line \(0\).
+- Top line, left half: a small box on the line, write \(4\,\mathrm V\) beside it; mark \(+\) left and \(-\) right. Top line, right half: a small box on the line, write \(U_3\) beside it; mark \(+\) left and \(-\) right.
+- Middle horizontal line, left half: a small box on the line, write \(U_1\) beside it; mark \(-\) left and \(+\) right. Middle horizontal line, right half: a small box on the line, write \(8\,\mathrm V\) beside it; mark \(+\) left and \(-\) right.
+- Lower left, lower middle, and lower right vertical lines, at their centres: a small box on the line, write \(2\,\mathrm V\), \(U_2\), and \(U_4\), respectively, beside it. On each, mark \(+\) above and \(-\) below.
 
 Mark \(V_t-V_2=6\,\mathrm V\); the image does not show a physical element joining these two points.
 
@@ -113,13 +112,12 @@ U_{cd}=\underline{\hspace{1.5cm}}\ \mathrm V.
 Options: **A:** 10, **B:** 50, **C:** −30, **D:** −28.4.
 
 ### Circuit-drawing directions
-Place \(a\) at 9 o’clock and \(b\) at 3 o’clock.
-- Upper \(a\)-to-\(b\) path: \(2\,\Omega\), \(12\,\mathrm V\) source (positive toward \(a\)), \(1\,\Omega\), \(2\,\Omega\).
-- Lower \(a\)-to-\(b\) path: \(2\,\Omega\), \(8\,\mathrm V\) source (positive toward \(a\)), \(1\,\Omega\), \(2\,\Omega\).
-- Wire \(a\) to open terminal \(c\).
-- From open terminal \(d\) toward \(b\): \(40\,\mathrm V\) source (positive at \(d\)), then \(4\,\Omega\).
+Draw a rectangle, about twice as wide as tall. Add a horizontal line halfway between the top and bottom lines. Put a dot at its left junction labelled \(a\) and at its right junction labelled \(b\).
+- Top line, left to right at four evenly spaced positions: a small box on the line, write \(2\,\Omega\) beside it; a small circle on the line, + on the left side and − on the right side, write \(12\,\mathrm V\) beside it; a small box on the line, write \(1\,\Omega\) beside it; a small box on the line, write \(2\,\Omega\) beside it.
+- Bottom line, left to right at four evenly spaced positions: a small box on the line, write \(2\,\Omega\) beside it; a small circle on the line, + on the left side and − on the right side, write \(8\,\mathrm V\) beside it; a small box on the line, write \(1\,\Omega\) beside it; a small box on the line, write \(2\,\Omega\) beside it.
+- Middle horizontal line, near the left end: leave a gap in the line, write \(c\) and \(d\) at the left and right ends. To the right of the gap: a small circle on the line, + on the left side and − on the right side, write \(40\,\mathrm V\) beside it; farther right: a small box on the line, write \(4\,\Omega\) beside it. The line between \(a\) and \(c\) is an ideal wire.
 
-Leave \(c,d\) disconnected. Define both outer-path currents from \(a\) toward \(b\).
+Leave \(c,d\) disconnected. Define both outer-path currents from \(a\) toward \(b\), rightward along the top and bottom lines.
 
 ### Verified solution
 Let \(V=V_a-V_b\). Each outer path has \(5\,\Omega\):
@@ -149,11 +147,12 @@ U_{cd}=V_c-V_d=10-40=\boxed{-30\,\mathrm V}.
 “Compute the power absorbed or supplied by each component of the circuit.”
 
 ### Circuit-drawing directions
-Place \(a\) upper-left, \(b\) upper-right, and ground \(0\) below.
-- \(a-0\): \(8\,\Omega\).
-- \(a-b\): voltage source \(u_s\), positive at \(a\), negative at \(b\); current \(i=0.8\,\mathrm A\) toward 3 o’clock.
-- \(b-0\), centre: dependent voltage source \(0.6i_1\), positive above.
-- \(b-0\), right: \(0.6\,\Omega\), current \(i_1=0.5\,\mathrm A\) downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches.
+- Top line, between the left and middle vertical lines: a small circle on the line, + on the left side and − on the right side, write \(u_s\) beside it.
+- Left vertical line, at its centre: a small box on the line, write \(8\,\Omega\) beside it.
+- Middle vertical line, at its centre: a small diamond, + on the top side and − on the bottom side, write \(0.6i_1\) beside it.
+- Right vertical line, at its centre: a small box on the line, write \(0.6\,\Omega\) beside it.
+- Put dots at the top-left corner \(a\), the top-middle junction \(b\), and on the common bottom line \(0\), marked ground. Draw \(i=0.8\,\mathrm A\) rightward through \(u_s\), and \(i_1=0.5\,\mathrm A\) downward through \(0.6\,\Omega\).
 
 The dependent-source coefficient is \(0.6\,\Omega\).
 
@@ -194,7 +193,7 @@ i_d=i-i_1=0.8-0.5=0.3\,\mathrm A.
 Options: **A:** 2, **B:** 1, **C:** 0, **D:** ∞.
 
 ### Circuit-drawing directions
-Draw a rectangular loop. Left branch, from 12 to 6 o’clock: source \(U_s\), positive above, followed by \(2\,\Omega\). Right branch: \(R_L\). Mark \(u\) across \(R_L\), positive above. Draw clockwise loop current \(I\).
+Draw a rectangle, about twice as wide as tall. On the left vertical line, upper half, draw a small circle on the line, + on the top side and − on the bottom side, write \(U_s\) beside it; lower half, draw a small box on the line, write \(2\,\Omega\) beside it. On the right vertical line, at its centre, draw a small box on the line, write \(R_L\) beside it. Mark \(u\) across \(R_L\), \(+\) above and \(-\) below. Draw loop-current arrows \(I\) rightward on top, downward on the right, leftward on the bottom, and upward on the left.
 
 ### Verified solution
 \[
@@ -220,11 +219,11 @@ I=\underline{\hspace{1.5cm}}\ \mathrm A.
 Options: **A:** 0, **B:** 0.5, **C:** −0.5, **D:** 1.
 
 ### Circuit-drawing directions
-Place top node \(t\), bottom node \(0\), midpoint \(x\) left and midpoint \(y\) right.
-- Left outer branch: \(3\,\mathrm A\) source upward from \(0\) to \(t\).
-- Centre: \(t\to2\,\Omega\to x\to4\,\Omega\to0\).
-- Right: \(t\to4\,\Omega\to y\to4\,\Omega\to0\).
-- Short \(x\) to \(y\), current \(I\) toward 3 o’clock.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Add a horizontal wire between the midpoints of the middle and right vertical lines only.
+- Left vertical line, at its centre: a small circle with an arrow inside pointing up, write \(3\,\mathrm A\) beside it.
+- Middle vertical line, upper half: a small box on the line, write \(2\,\Omega\) beside it; lower half: a small box on the line, write \(4\,\Omega\) beside it.
+- Right vertical line, upper and lower halves: a small box on the line, write \(4\,\Omega\) beside it in each half.
+- Put dots on the top line \(t\), bottom line \(0\), middle midpoint \(x\), and right midpoint \(y\). Draw \(I\) rightward on the midpoint wire, \(x\) to \(y\).
 
 ### Verified solution
 \[
@@ -250,10 +249,11 @@ I=2-1.5=\boxed{0.5\,\mathrm A\text{ rightward}}.
 “Please find \(U_1\) and \(I_2\).”
 
 ### Circuit-drawing directions
-Place \(a\) upper-left, \(b\) upper-right, ground \(0\) below.
-- \(a-0\): \(24\,\mathrm V\) source, positive at \(a\).
-- \(a-b\): \(12\,\Omega\) and \(6\,\Omega\) in parallel.
-- \(b-0\): \(10\,\Omega\) and \(40\,\Omega\) in parallel.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Add a second horizontal line below the top line, between the left and middle vertical lines only, making a small rectangle there.
+- Left vertical line, below that small rectangle: a small circle on the line, + on the top side and − on the bottom side, write \(24\,\mathrm V\) beside it.
+- Small rectangle, upper horizontal side: a small box on the line, write \(12\,\Omega\) beside it; lower horizontal side: a small box on the line, write \(6\,\Omega\) beside it.
+- Middle vertical line below the small rectangle: a small box on the line, write \(10\,\Omega\) beside it; right vertical line: a small box on the line, write \(40\,\Omega\) beside it.
+- Put a dot at the small rectangle's left junction \(a\), a dot at its right junction \(b\), and a dot on the bottom line \(0\), marked ground.
 
 Mark \(U_1=V_a-V_b\); draw \(I_2\) downward through \(10\,\Omega\).
 
@@ -282,11 +282,10 @@ V_b=24-8=16\,\mathrm V,\qquad I_2=\frac{16}{10}=\boxed{1.6\,\mathrm A\text{ down
 Find \(R_{ab}\) for circuit (a); no separate question sentence is printed.
 
 ### Circuit-drawing directions
-Place terminals \(a,b\) at upper-left and lower-left.
-- \(a\to1\,\Omega\to x\).
-- \(b\to2\,\Omega\to y\).
-- Direct \(x-y\) branch: \(2\,\Omega\).
-- Outer path: \(x\to2\,\Omega\to p\); between \(p,q\), two \(2\,\Omega\) resistors in parallel; \(q\to3\,\Omega\to y\).
+Draw a rectangle, about twice as wide as tall. Label the top-left corner \(x\), bottom-left \(y\), top-right \(p\), and bottom-right \(q\). Add a vertical line just inside the right side, joining the same top and bottom wires. Add a horizontal lead leftward at each left corner, ending at open terminal \(a\) above and \(b\) below; do not join the lead ends.
+- Upper lead, at its centre: a small box on the line, write \(1\,\Omega\) beside it; lower lead: a small box on the line, write \(2\,\Omega\) beside it.
+- Left vertical line: a small box on the line, write \(2\,\Omega\) beside it; top line: a small box on the line, write \(2\,\Omega\) beside it; bottom line: a small box on the line, write \(3\,\Omega\) beside it.
+- Each of the two right vertical lines: a small box on the line, write \(2\,\Omega\) beside it. Put a dot at every wire junction.
 
 ### Verified solution
 \[
@@ -310,10 +309,10 @@ R_{ab}=1+1.5+2=\boxed{4.5\,\Omega}.
 Find \(R_{ab}\) for circuit (b).
 
 ### Circuit-drawing directions
-Draw three two-terminal parallel groups in series:
-- From upper-left terminal \(a\) toward 3 o’clock: \(4\,\Omega\parallel2\,\Omega\).
-- Then downward toward 6 o’clock: \(6\,\Omega\parallel9\,\Omega\).
-- Then toward 9 o’clock to lower-left terminal \(b\): \(6\,\Omega\parallel4\,\Omega\).
+Draw three separate small rectangles arranged as an inverted U: one horizontal at the top, one vertical on the right, and one horizontal at the bottom. Join only the top rectangle's right port to the right rectangle's upper port, and the right rectangle's lower port to the bottom rectangle's right port. The free left ports are open terminals \(a\) above and \(b\) below; do not connect them.
+- Top rectangle, upper horizontal side: a small box on the line, write \(4\,\Omega\) beside it; lower horizontal side: a small box on the line, write \(2\,\Omega\) beside it.
+- Right rectangle, left vertical side: a small box on the line, write \(6\,\Omega\) beside it; right vertical side: a small box on the line, write \(9\,\Omega\) beside it.
+- Bottom rectangle, upper horizontal side: a small box on the line, write \(6\,\Omega\) beside it; lower horizontal side: a small box on the line, write \(4\,\Omega\) beside it. Put a dot at each parallel-group junction.
 
 ### Verified solution
 \[
@@ -337,7 +336,7 @@ R_{ab}=(4\parallel2)+(6\parallel9)+(6\parallel4)
 Figures (a) and (b) are the original circuit and its redraw, not two independent problems.
 
 ### Circuit-drawing directions
-Place \(a\) upper-left, \(b\) lower-left, \(c\) upper-right, \(d\) lower-right. Draw \(20\,\Omega\) on each edge \(ab,ac,cd,bd\), and another \(20\,\Omega\) diagonally between \(b,c\). Add an outer ideal wire from \(a\), around the top and right, to \(d\).
+Draw a rectangle, about twice as wide as tall. Put dots at the corners: \(a\) top-left, \(b\) bottom-left, \(c\) top-right, \(d\) bottom-right. Add the diagonal line between bottom-left and top-right. At the centre of each of the four sides and the diagonal, draw a small box on the line, write \(20\,\Omega\) beside it. Add an ideal wire outside the rectangle, above the top side and to the right of the right side, joining only \(a\) and \(d\); it must not touch \(c\).
 
 ### Verified solution
 \[
@@ -364,7 +363,7 @@ R_{ab}=\underline{\hspace{1.5cm}}.
 \]
 
 ### Circuit-drawing directions
-From terminal \(a\), draw \(4\,\Omega\) toward 3 o’clock to node \(x\). Place \(y\) below \(x\), and \(z\) to their right. Draw \(4\,\Omega\) on \(xy,xz,yz\). Connect terminal \(b\) to \(y\) through another \(4\,\Omega\). Add an ideal outer wire from \(b\), around the bottom, to \(z\).
+Draw a triangle with a vertical left side and its third corner to the right. Put dots at the upper-left corner \(x\), lower-left corner \(y\), and right corner \(z\). At the centre of each triangle side, draw a small box on the line, write \(4\,\Omega\) beside it. Add a horizontal lead leftward at \(x\), ending at open terminal \(a\), and another leftward at \(y\), ending at terminal \(b\); put a small box on the line, write \(4\,\Omega\) beside it at the centre of each lead. Add an ideal wire outside the triangle, below it, joining only \(b\) and \(z\). Leave \(a,b\) unjoined.
 
 ### Verified solution
 Since \(z\) and \(b\) are the same node:
@@ -386,11 +385,12 @@ R_{ab}=4+2.4=\boxed{6.4\,\Omega}.
 “Find \(R_{ab}\), and use equivalence net to get \(i\).”
 
 ### Circuit-drawing directions
-Place \(b\) on a bottom rail, \(x\) upper-left, \(a\) upper-right.
-- Left \(x\)-to-\(b\) branch, downward: \(3\,\Omega\), then \(6\,\mathrm V\) source with negative above and positive below.
-- Adjacent \(x\)-to-\(b\) branch: \(6\,\Omega\), then \(9\,\mathrm V\) source with positive above.
-- Between \(x,a\): \(1\,\Omega\) in parallel with a \(2\,\mathrm A\) source pointing toward 3 o’clock.
-- Between \(a,b\): \(2\,\Omega\) load, current \(i\) downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Add a small rectangle above the top line between the middle and right vertical lines; its two horizontal sides share their end nodes \(x,a\).
+- Left vertical line, upper half: a small box on the line, write \(3\,\Omega\) beside it; lower half: a small circle on the line, + on the bottom side and − on the top side, write \(6\,\mathrm V\) beside it.
+- Middle vertical line, upper half: a small box on the line, write \(6\,\Omega\) beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write \(9\,\mathrm V\) beside it.
+- Small rectangle, lower horizontal side: a small box on the line, write \(1\,\Omega\) beside it; upper horizontal side: a small circle with an arrow inside pointing right, write \(2\,\mathrm A\) beside it.
+- Right vertical line: a small box on the line, write \(2\,\Omega\) beside it.
+- Put dots at \(x\), the top-middle junction, \(a\), the top-right junction, and \(b\), the common bottom line. Draw load current \(i\) downward on the right vertical line.
 
 ### Verified solution
 
@@ -424,7 +424,7 @@ i=\frac{V_{\mathrm{Th}}}{R_{\mathrm{Th}}+2}=\frac1{3+2}=\boxed{0.2\,\mathrm A\te
 U_{ab}=2i=\boxed{0.4\,\mathrm V}.
 \]
 
-**Equivalent drawing:** From \(b\), draw a \(1\,\mathrm V\) source upward, positive above; then \(3\,\Omega\) toward 3 o’clock to \(a\). Connect the \(2\,\Omega\) load downward from \(a\) to \(b\).
+**Equivalent drawing:** Draw a rectangle, about twice as wide as tall. Label the top-right corner \(a\) and bottom line \(b\), with dots. On the left vertical line draw a small circle on the line, + on the top side and − on the bottom side, write \(1\,\mathrm V\) beside it; on the top line draw a small box on the line, write \(3\,\Omega\) beside it; on the right vertical line draw a small box on the line, write \(2\,\Omega\) beside it.
 
 ---
 
@@ -434,7 +434,7 @@ U_{ab}=2i=\boxed{0.4\,\mathrm V}.
 No question sentence is printed. The slide gives terminal relations for two source combinations.
 
 ### (a) Parallel combination
-**Drawing:** Place \(a\) above \(b\). Between them draw a \(10\,\mathrm V\) source, positive above, in parallel with a \(5\,\mathrm A\) source pointing upward.
+**Drawing:** Draw a rectangle, about twice as wide as tall. Label the top line \(a\), bottom line \(b\), with a dot on each. On the left vertical line draw a small circle on the line, + on the top side and − on the bottom side, write \(10\,\mathrm V\) beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write \(5\,\mathrm A\) beside it.
 
 \[
 \boxed{U_{ab}=10\,\mathrm V}.
@@ -454,7 +454,7 @@ p_v=10(5)=50\,\mathrm W,\qquad p_i=-10(5)=-50\,\mathrm W.
 \]
 
 ### (b) Series combination
-**Drawing:** Place \(a\) left and \(b\) right. From \(a\) toward 3 o’clock, draw a \(10\,\mathrm V\) source (positive left, negative right), followed by a \(5\,\mathrm A\) source pointing right.
+**Drawing:** Draw a straight horizontal line with open terminals \(a\) at the left end and \(b\) at the right end. On the left half draw a small circle on the line, + on the left side and − on the right side, write \(10\,\mathrm V\) beside it; on the right half draw a small circle with an arrow inside pointing right, write \(5\,\mathrm A\) beside it.
 
 \[
 \boxed{I_{ab}=5\,\mathrm A}.
@@ -475,9 +475,9 @@ U_s=\underline{\hspace{1.5cm}}\ \mathrm V.
 Options: **A:** 6, **B:** 60, **C:** −60, **D:** 66.
 
 ### Circuit-drawing directions
-Place \(a\) at 12 o’clock, \(m\) centrally, \(b\) at 6 o’clock.
-- Between \(a,m\): \(10\,\Omega\) in parallel with a \(6\,\mathrm A\) source pointing upward \(m\to a\).
-- Between \(m,b\): \(6\,\mathrm V\) source, positive at \(m\), in parallel with a \(2\,\mathrm A\) source pointing downward \(m\to b\).
+Draw a rectangle, about twice as wide as tall. Add a horizontal line through the midpoints of the vertical sides, making two rectangles stacked vertically. Label the common top line \(a\), middle line \(m\), and bottom line \(b\), with a dot on each.
+- Left vertical line, upper half: a small box on the line, write \(10\,\Omega\) beside it; right vertical line, upper half: a small circle with an arrow inside pointing up, write \(6\,\mathrm A\) beside it.
+- Left vertical line, lower half: a small circle on the line, + on the top side and − on the bottom side, write \(6\,\mathrm V\) beside it; right vertical line, lower half: a small circle with an arrow inside pointing down, write \(2\,\mathrm A\) beside it. Put a dot at each middle-line junction.
 
 ### Verified solution
 At an open port:
@@ -494,7 +494,7 @@ Deactivate the sources:
 \[
 R_{\mathrm{Th}}=\boxed{10\,\Omega}.
 \]
-**Equivalent drawing:** \(a\to10\,\Omega\to66\,\mathrm V\) source (positive above) \(\to b\).
+**Equivalent drawing:** Draw a straight vertical line with open terminals \(a\) at the top and \(b\) at the bottom. On its upper half draw a small box on the line, write \(10\,\Omega\) beside it; on its lower half draw a small circle on the line, + on the top side and − on the bottom side, write \(66\,\mathrm V\) beside it.
 
 **Multiple-choice answer: \(\boxed{\mathrm D}\).**
 
@@ -506,10 +506,11 @@ R_{\mathrm{Th}}=\boxed{10\,\Omega}.
 “Find \(U\).”
 
 ### Circuit-drawing directions
-Place top node \(a\), bottom node \(b\), three parallel branches:
-- Left, downward: \(5\,\Omega\), then \(10\,\mathrm V\) source, positive above.
-- Centre, downward: \(10\,\mathrm V\) source, positive above, then \(6\,\mathrm A\) source pointing upward.
-- Right: \(5\,\Omega\), current \(I\) downward; \(U\) positive above.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches.
+- Left vertical line, upper half: a small box on the line, write \(5\,\Omega\) beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write \(10\,\mathrm V\) beside it.
+- Middle vertical line, upper half: a small circle on the line, + on the top side and − on the bottom side, write \(10\,\mathrm V\) beside it; lower half: a small circle with an arrow inside pointing up, write \(6\,\mathrm A\) beside it.
+- Right vertical line, at its centre: a small box on the line, write \(5\,\Omega\) beside it.
+- Label a dot on the top line \(a\), and a dot on the bottom line \(b\). Draw \(I\) downward on the right vertical line; mark \(U\) \(+\) above and \(-\) below it.
 
 ### Verified solution
 \[
@@ -537,11 +538,11 @@ U=8(5\parallel5)=8(2.5)=20\,\mathrm V.
 No separate question sentence is printed. Determine the displayed one-port voltage–current relation and equivalent source.
 
 ### Circuit-drawing directions
-Place port \(a\) upper-right and \(b\) lower-right.
-- From \(b\), draw a \(10\,\mathrm V\) source upward, positive above, to node \(n\).
-- From \(n\), draw \(1\,\Omega\) toward 3 o’clock to node \(x\).
-- Between \(x,a\), draw \(2\,\Omega\) in parallel with a dependent current source \(0.5U\), directed \(a\to x\), toward 9 o’clock.
-- Mark \(U=V_a-V_b\), and \(I\) entering at \(a\), leftward.
+Draw a rectangle, about twice as wide as tall. Leave a gap in the right vertical line, write \(a\) and \(b\) at the upper and lower ends. Add a small rectangle straddling the right half of the top line, with end junctions \(x\) on the left and \(a\) on the right.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write \(10\,\mathrm V\) beside it; label its upper corner \(n\).
+- Top line, between \(n\) and \(x\): a small box on the line, write \(1\,\Omega\) beside it.
+- Small rectangle, lower horizontal side: a small box on the line, write \(2\,\Omega\) beside it; upper horizontal side: a small diamond with an arrow inside pointing left, write \(0.5U\) beside it.
+- Put a dot at each wire junction. Mark \(U=V_a-V_b\), and draw \(I\) entering at \(a\), leftward.
 
 The dependent-source coefficient is \(0.5\,\mathrm S\).
 
@@ -563,7 +564,7 @@ For output current \(i_o=-I\):
 \[
 U=5-1.5i_o,\qquad I_{\mathrm{sc,out}}=\frac5{1.5}=\boxed{\frac{10}{3}\,\mathrm A}.
 \]
-**Equivalent drawing:** From \(b\), draw a \(5\,\mathrm V\) source upward, positive above, then \(1.5\,\Omega\) toward 3 o’clock to \(a\).
+**Equivalent drawing:** Draw a rectangle, about twice as wide as tall. Leave a gap in the right vertical line, write \(a\) and \(b\) at the upper and lower ends. On the left vertical line draw a small circle on the line, + on the top side and − on the bottom side, write \(5\,\mathrm V\) beside it; on the top line draw a small box on the line, write \(1.5\,\Omega\) beside it. The bottom line is an ideal return wire.
 
 ---
 
@@ -573,7 +574,7 @@ U=5-1.5i_o,\qquad I_{\mathrm{sc,out}}=\frac5{1.5}=\boxed{\frac{10}{3}\,\mathrm A
 Determine the equivalent resistance; no separate question sentence is printed.
 
 ### Circuit-drawing directions
-Use the page-18 topology with the independent \(10\,\mathrm V\) source replaced by a wire. Thus \(b\to1\,\Omega\to x\), and \(x-a\) contains \(2\,\Omega\parallel(0.5U)\), with dependent current directed \(a\to x\). Mark \(U=V_a-V_b\), \(I\) entering at \(a\), toward 9 o’clock.
+Draw a rectangle, about twice as wide as tall. Leave a gap in the right vertical line, write \(a\) and \(b\) at the upper and lower ends. The left vertical and bottom lines are ideal wires. Add a small rectangle straddling the right half of the top line, with junction \(x\) at its left end and \(a\) at its right end. On the top line left of \(x\), draw a small box on the line, write \(1\,\Omega\) beside it. On the small rectangle's lower horizontal side draw a small box on the line, write \(2\,\Omega\) beside it; on its upper horizontal side draw a small diamond with an arrow inside pointing left, write \(0.5U\) beside it. Put a dot at each wire junction. Mark \(U=V_a-V_b\), \(I\) entering at \(a\), leftward.
 
 ### Verified solution
 \[
@@ -582,7 +583,7 @@ U=I+2(I-0.5U)=3I-U.
 \[
 2U=3I\Rightarrow\boxed{R_{\mathrm{in}}=\frac UI=\frac32=1.5\,\Omega}.
 \]
-**Equivalent drawing:** A single \(1.5\,\Omega\) resistor between \(a,b\).
+**Equivalent drawing:** Draw a straight vertical line with open terminals \(a\) at the top and \(b\) at the bottom. At its centre draw a small box on the line, write \(1.5\,\Omega\) beside it.
 
 ---
 
@@ -592,11 +593,10 @@ U=I+2(I-0.5U)=3I-U.
 Determine the equivalent resistance; no separate question sentence is printed.
 
 ### Circuit-drawing directions
-Place \(a\) upper-right, \(b\) lower-right, \(x\) upper-left.
-- \(a\to2\,\Omega\to x\), horizontally toward 9 o’clock.
-- \(x\to1\,\Omega\to b\), downward; mark \(U_1=V_x-V_b\).
-- Dependent current source \(0.2U_1\) from \(b\) upward to \(a\).
-- Mark \(U=V_a-V_b\), test current \(I\) entering at \(a\), leftward.
+Draw a rectangle, about twice as wide as tall. Label the top-left corner \(x\), top-right \(a\), and bottom line \(b\), with dots. Add short open port leads to the right at \(a,b\), leaving them unjoined.
+- Top line: a small box on the line, write \(2\,\Omega\) beside it; left vertical line: a small box on the line, write \(1\,\Omega\) beside it.
+- Right vertical line: a small diamond with an arrow inside pointing up, write \(0.2U_1\) beside it.
+- Mark \(U_1=V_x-V_b\), \(+\) above and \(-\) below the left resistor. Mark \(U=V_a-V_b\), test current \(I\) entering at \(a\), leftward.
 
 The dependent-source coefficient is \(0.2\,\mathrm S\).
 
@@ -614,7 +614,7 @@ U=(2+1)j=3U_1=3\left(\frac54I\right)=\frac{15}{4}I.
 \[
 \boxed{R_{\mathrm{in}}=\frac UI=\frac{15}{4}=3.75\,\Omega}.
 \]
-**Equivalent drawing:** A single \(3.75\,\Omega\) resistor between \(a,b\).
+**Equivalent drawing:** Draw a straight vertical line with open terminals \(a\) at the top and \(b\) at the bottom. At its centre draw a small box on the line, write \(3.75\,\Omega\) beside it.
 
 ---
 
@@ -626,12 +626,11 @@ U=(2+1)j=3U_1=3\left(\frac54I\right)=\frac{15}{4}I.
 Page 22 continues page 21.
 
 ### Circuit-drawing directions
-Place \(a\) on a top rail and \(b\) on a bottom rail. Draw three parallel branches:
-- Left, downward: \(5\,\Omega\), then \(3\,\mathrm V\) source, positive above.
-- Centre, downward: \(3\,\Omega\), then dependent voltage source \(3.6U_1\), positive above.
-- Right, downward: \(4\,\Omega\), then \(2\,\Omega\); mark \(U_1\) across \(2\,\Omega\), positive above.
-
-Draw \(I\) rightward along the top wire from the left branch into the other two branches.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches.
+- Left vertical line, upper half: a small box on the line, write \(5\,\Omega\) beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write \(3\,\mathrm V\) beside it.
+- Middle vertical line, upper half: a small box on the line, write \(3\,\Omega\) beside it; lower half: a small diamond, + on the top side and − on the bottom side, write \(3.6U_1\) beside it.
+- Right vertical line, upper half: a small box on the line, write \(4\,\Omega\) beside it; lower half: a small box on the line, write \(2\,\Omega\) beside it. Mark \(U_1\) across the lower resistor, \(+\) above and \(-\) below.
+- Put a dot on the top line labelled \(a\), on the bottom line labelled \(b\), and at the middle branch junctions. Draw \(I\) rightward along the top wire from the left branch into the other two branches.
 
 ### Verified solution
 Let \(U_0=V_a-V_b\). Right branch:
@@ -665,7 +664,7 @@ I_1=\frac13\,\mathrm A,\qquad I_2=-\frac2{15}\,\mathrm A,
 \[
 3.6U_1=2.4\,\mathrm V.
 \]
-**Equivalent drawing:** Replace centre and right branches together by \(10\,\Omega\); retain the \(3\,\mathrm V\) source and \(5\,\Omega\) left branch, giving clockwise \(0.2\,\mathrm A\) loop current.
+**Equivalent drawing:** Draw a rectangle, about twice as wide as tall. Label the top line \(a\) and bottom line \(b\). On the left vertical line, upper half, draw a small box on the line, write \(5\,\Omega\) beside it; lower half, draw a small circle on the line, + on the top side and − on the bottom side, write \(3\,\mathrm V\) beside it. On the right vertical line draw a small box on the line, write \(10\,\Omega\) beside it, replacing the original centre and right branches together. Draw \(0.2\,\mathrm A\) loop-current arrows rightward on top, downward on the right, leftward on the bottom, and upward on the left.
 
 ---
 
@@ -675,12 +674,13 @@ I_1=\frac13\,\mathrm A,\qquad I_2=-\frac2{15}\,\mathrm A,
 “Solving the Current of Each Branch by Using the Branch Method.”
 
 ### Circuit-drawing directions
-Place \(a\) upper-left, \(c\) upper-right, common bottom node \(b\).
-- Left \(a\)-to-\(b\) branch, downward: \(12\,\mathrm V\) source (positive above), then \(2\,\Omega\). Define \(i_1\) upward.
-- Adjacent \(a\)-to-\(b\) branch: \(3\,\Omega\), then \(4\,\mathrm A\) source pointing upward. Mark its voltage \(U\), positive above.
-- \(a-c\): \(2\,\Omega\), \(i_2\) rightward.
-- Centre-right \(c\)-to-\(b\) branch: \(4\,\Omega\), then \(8\,\mathrm V\) source (positive above). Define \(i_3\) upward.
-- Right \(c\)-to-\(b\) branch: \(12\,\Omega\), \(i_4\) downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 2 internal vertical lines between the top and bottom lines, giving 4 parallel branches.
+- Top line, between the two middle vertical lines: a small box on the line, write \(2\,\Omega\) beside it.
+- Left vertical line, upper half: a small circle on the line, + on the top side and − on the bottom side, write \(12\,\mathrm V\) beside it; lower half: a small box on the line, write \(2\,\Omega\) beside it.
+- First internal vertical line, upper half: a small box on the line, write \(3\,\Omega\) beside it; lower half: a small circle with an arrow inside pointing up, write \(4\,\mathrm A\) beside it. Mark the current source voltage \(U\), \(+\) above and \(-\) below.
+- Second internal vertical line, upper half: a small box on the line, write \(4\,\Omega\) beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write \(8\,\mathrm V\) beside it.
+- Right vertical line: a small box on the line, write \(12\,\Omega\) beside it.
+- Label the top-left part \(a\), top-right part \(c\), and common bottom line \(b\); put a dot at every junction. Draw \(i_1\) upward on the left vertical line, \(i_2\) rightward through the top resistor, \(i_3\) upward on the second internal vertical line, and \(i_4\) downward on the right vertical line.
 
 ### Verified solution
 KCL:
@@ -733,12 +733,13 @@ U-V_a=3(4)=12\Rightarrow\boxed{U=28\,\mathrm V}.
 “Identify the values of \(u_1,i_2,i_3,i_4,\) and \(i_5\) in the circuit diagram, and determine which components supply the electrical power.”
 
 ### Circuit-drawing directions
-Place \(a\) upper-centre, \(c\) upper-right, common bottom node \(b\).
-- Left branch from \(b\) upward: \(1\,\mathrm A\) current source pointing upward, voltage \(u_1\) positive above; then \(2\,\Omega\) toward 3 o’clock to \(a\).
-- \(a-b\): \(1\,\Omega\), \(i_2\) downward.
-- Between \(a,c\): \(5\,\Omega\), \(i_4\) leftward \(c\to a\).
-- In parallel above it: \(5\,\mathrm V\) source, negative at \(a\), positive at \(c\), \(i_3\) rightward.
-- \(c-b\): \(1\,\Omega\), \(i_5\) downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Add a small rectangle above the top line between the middle and right vertical lines.
+- Left vertical line: a small circle with an arrow inside pointing up, write \(1\,\mathrm A\) beside it, voltage \(u_1\) \(+\) above and \(-\) below.
+- Top line, between left and middle vertical lines: a small box on the line, write \(2\,\Omega\) beside it.
+- Middle vertical line: a small box on the line, write \(1\,\Omega\) beside it.
+- Small rectangle, lower horizontal side: a small box on the line, write \(5\,\Omega\) beside it; upper horizontal side: a small circle on the line, + on the right side and − on the left side, write \(5\,\mathrm V\) beside it.
+- Right vertical line: a small box on the line, write \(1\,\Omega\) beside it.
+- Put dots at the top-middle junction \(a\), top-right junction \(c\), and common bottom line \(b\). Draw \(i_2\) down the middle resistor, \(i_4\) leftward through \(5\,\Omega\), \(i_3\) rightward through the voltage source, and \(i_5\) down the right resistor.
 
 ### Verified solution
 Set \(V_b=0\). The voltage source imposes:
@@ -797,7 +798,10 @@ u_1=-2+2=\boxed{0\,\mathrm V}.
 “Self-conductance of node A is ___ S.” Options A: 16; B: 2; C: 0.35; D: 0.85.
 
 ### Drawing
-Draw ground 0 along the bottom. Across the top, from 9 to 3 o’clock: L—2 Ω—A—10 Ω—B—40 Ω—H. Connect A downward through 4 Ω to 0; B downward through 2 Ω to 0. Connect a 10 V source between 0 and L, positive at L. Connect a 20 V source between H and 0, positive at 0.
+Draw three rectangles in a row, sharing their internal vertical lines. Label the four top corners L, A, B, H from left to right, and the common bottom line 0, marked ground. Put a dot at every junction.
+- Top line, left, middle, and right sections: a small box on the line, write 2 Ω beside it; a small box on the line, write 10 Ω beside it; a small box on the line, write 40 Ω beside it.
+- First and second internal vertical lines, at their centres: a small box on the line, write 4 Ω beside it; a small box on the line, write 2 Ω beside it.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write 10 V beside it; right vertical line: a small circle on the line, + on the bottom side and − on the top side, write 20 V beside it.
 
 ### Verified solution
 \[
@@ -813,7 +817,10 @@ G_{AA}=1/2+1/4+1/10=0.5+0.25+0.1=\boxed{0.85\ \mathrm S}.
 “Using the Node Method to Calculate the Current of Each Branch.”
 
 ### Drawing
-Draw bottom ground 0. Across the top, left to right: L—20 kΩ—A—10 kΩ—B—40 kΩ—H. Connect A downward through 40 kΩ to ground, B downward through 20 kΩ to ground. Set VL = +180 V and VH = −240 V: left source positive above; right source positive below. Draw I1, I2, I3 rightward through the three top resistors and I4, I5 downward through the shunts.
+Draw three rectangles in a row, sharing their internal vertical lines. Label the four top corners L, A, B, H from left to right, and the common bottom line 0, marked ground. Put a dot at every junction.
+- Top line, left, middle, and right sections: a small box on the line, write 20 kΩ beside it; a small box on the line, write 10 kΩ beside it; a small box on the line, write 40 kΩ beside it.
+- First and second internal vertical lines, at their centres: a small box on the line, write 40 kΩ beside it; a small box on the line, write 20 kΩ beside it.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write 180 V beside it; right vertical line: a small circle on the line, + on the bottom side and − on the top side, write 240 V beside it. Set VL = +180 V and VH = −240 V. Draw I1, I2, I3 rightward through the three top resistors and I4, I5 downward through the shunts.
 
 ### Verified solution
 Using kΩ and mA:
@@ -853,7 +860,11 @@ Checks: I1 = I2 + I4; I2 = I3 + I5.
 Page 28: “Conductance of node 1 is ___ S.” Options A: 2; B: 5; C: 7; D: 2.5. Page 29 supplies equations for the same circuit.
 
 ### Drawing
-Place node 1 at 9 o’clock, node 2 at 3 o’clock, ground 0 below. Connect 1 to 0 through 1 Ω, and 2 to 0 through 1 Ω. Connect two separate 2 Ω resistors in parallel between 1 and 2. Above these, draw source iS3 with arrow 2→1. Connect source iS2 directly downward from 1 to 0. At far left, connect 1 through 2 Ω, then through source iS1 downward to 0; its arrow is downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 2 internal vertical lines between the top and bottom lines, giving 4 parallel branches. Replace the top-line section between the third and fourth vertical lines by the lowest horizontal component path. Add two horizontal lines above the top line, each joining only the third and fourth vertical lines, making three parallel horizontal paths there. Label their left end 1 and right end 2; label the common bottom line 0, marked ground. Put a dot at every junction.
+- Left vertical line, upper half: a small box on the line, write 2 Ω beside it; lower half: a small circle with an arrow inside pointing down, write iS1 beside it.
+- First internal vertical line: a small box on the line, write 1 Ω beside it; second internal vertical line: a small circle with an arrow inside pointing down, write iS2 beside it. Its top joins node 1, not node 2; the first three vertical lines share node 1 and only the fourth has node 2 at its top.
+- Right vertical line: a small box on the line, write 1 Ω beside it.
+- Three horizontal paths between 1 and 2, lower and middle paths: a small box on the line, write 2 Ω beside it on each; upper path: a small circle with an arrow inside pointing left, write iS3 beside it. Keep the top wires of nodes 1 and 2 separated except through these three paths.
 
 ### Verified solution
 The resistor in series with ideal source iS1 contributes no voltage-dependent branch current:
@@ -882,7 +893,11 @@ Currents in A give voltages in V.
 Obtain the nodal description after the indicated transformations. No numerical component values or explicit numerical question are supplied.
 
 ### Drawing
-Place a upper left, b upper right, c below. Between a and b draw three parallel branches: R3, R2, and voltage source US2 positive at a. Connect a downward through R5 to c. Draw a second a-to-c branch containing R4 then current source IS, arrow toward c. From b down to c draw R1 then source US1, positive above and negative at c. Choose b as reference. Transform the R4-current-source series branch to IS:a→c. Transform R1–US1 to R1 in parallel with source US1/R1:c→b.
+Draw a rectangle, about twice as wide as tall. Add a middle vertical line and two horizontal paths above the top line between the middle and right vertical lines. Label the top-middle junction a, top-right b, and bottom line c. Put a dot at each junction.
+- Three horizontal a-to-b paths, lowest to highest: a small box on the line, write R3 beside it; a small box on the line, write R2 beside it; a small circle on the line, + on the left side and − on the right side, write US2 beside it.
+- Left vertical line, upper half: a small box on the line, write R4 beside it; lower half: a small circle with an arrow inside pointing down, write IS beside it. Its top wire joins a.
+- Middle vertical line: a small box on the line, write R5 beside it. Right vertical line, upper half: a small box on the line, write R1 beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write US1 beside it. Choose b as reference.
+- Transformed drawing: retain the shape and the a-to-b paths. On the left vertical line replace the R4-current-source pair by a small circle with an arrow inside pointing down, write IS beside it. Replace the right vertical branch by two parallel vertical lines between b and c: on one draw a small box on the line, write R1 beside it; on the other draw a small circle with an arrow inside pointing up, write US1/R1 beside it.
 
 ### Verified solution
 \[
@@ -907,7 +922,12 @@ KCL at c:
 “Write the node equations.”
 
 ### Drawing
-Place nodes 1 and 2 across the top and ground below. Connect 1 to 2 through R3. From 1 downward draw RS then independent source US, positive above. In a separate downward branch draw R2 then dependent voltage source μU4, positive above; draw I2 downward. Connect 2 downward through R4 and mark U4 positive at 2. In parallel draw dependent current source βI2, arrow downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 2 internal vertical lines between the top and bottom lines, giving 4 parallel branches. Label the top-left part 1, top-right part 2, and the common bottom line 0, marked ground. Put a dot at each junction.
+- Top line, between the internal vertical lines: a small box on the line, write R3 beside it.
+- Left vertical line, upper half: a small box on the line, write RS beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write US beside it.
+- First internal vertical line, upper half: a small box on the line, write R2 beside it; lower half: a small diamond, + on the top side and − on the bottom side, write μU4 beside it. Draw I2 downward here.
+- Second internal vertical line: a small box on the line, write R4 beside it, U4 + above and − below.
+- Right vertical line: a small diamond with an arrow inside pointing down, write βI2 beside it.
 
 ### Verified solution
 \[
@@ -935,7 +955,11 @@ Thus
 “Write the equations.”
 
 ### Drawing
-Place a upper left, b upper right, c bottom, and reference node 0 between them. Connect a–R3–b. Connect a downward through R2 to 0 and mark U1 = Va−V0. Connect 0 downward through R4 to c. From a down to c draw R1 then source US, positive above. Connect dependent voltage source 5U1 between 0 and b, positive at b. Draw current source IS upward from c to b.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-left corner a, top-right corner b, and bottom line c. Put node 0, marked reference, halfway down the middle vertical line. Put a dot at every junction.
+- Top line between the left and middle vertical lines: ideal wire; between middle and right vertical lines: a small box on the line, write R3 beside it. Thus the top-middle junction is a.
+- Left vertical line, upper half: a small box on the line, write R1 beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write US beside it.
+- Middle vertical line, upper half: a small box on the line, write R2 beside it; lower half: a small box on the line, write R4 beside it. Mark U1 = Va−V0, + at a and − at 0.
+- Right vertical line: a small circle with an arrow inside pointing up, write IS beside it. Add a horizontal line between 0 and the right vertical line above the current source, bending upward at the right to meet b; on this added line draw a small diamond, + on the right side and − on the left side, write 5U1 beside it. Its only end connections are 0 and b.
 
 ### Verified solution
 \[
@@ -960,7 +984,7 @@ Eliminating Ub:
 “i = ___ A.” Options A: 1.67; B: 4; C: 1.4; D: 2.6.
 
 ### Drawing
-At 9 o’clock draw a 10 V source positive above and negative at ground. From its upper terminal draw 6 Ω rightward to A, with i rightward. Connect A downward through 4 Ω to ground. In parallel draw a 4 A current source, arrow downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-middle junction A and the bottom line ground. Put a dot at every junction. On the left vertical line draw a small circle on the line, + on the top side and − on the bottom side, write 10 V beside it; on the top line between the left and middle vertical lines draw a small box on the line, write 6 Ω beside it; on the middle vertical line draw a small box on the line, write 4 Ω beside it; on the right vertical line draw a small circle with an arrow inside pointing down, write 4 A beside it. Draw i rightward through 6 Ω.
 
 ### Verified solution
 \[
@@ -982,7 +1006,9 @@ i=(10+5.6)/6=\boxed{2.6\ \mathrm A}.
 IS = 5 A, US = 5 V. When the voltage source acts alone, the upward current through R is 1 A. Find the upward current I with both sources acting. Options (a) −2 A; (b) −3 A; (c) 4 A.
 
 ### Drawing
-Draw top node A and bottom node 0 with three vertical parallel branches: at 9 o’clock a 5 A source arrow upward; centrally R with I upward; at 3 o’clock 3 Ω then a 5 V source negative above and positive at 0.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top line A and bottom line 0, with a dot at every junction.
+- Left vertical line: a small circle with an arrow inside pointing up, write 5 A beside it. Middle vertical line: a small box on the line, write R beside it, current I upward.
+- Right vertical line, upper half: a small box on the line, write 3 Ω beside it; lower half: a small circle on the line, + on the bottom side and − on the top side, write 5 V beside it.
 
 ### Verified solution
 Open the current source for the voltage-source contribution:
@@ -1007,7 +1033,7 @@ Relative to the upward reference:
 For linear network NS, the output ammeter reads 1 A at US = 0 V and 2 A at US = 5 V. Find its reading at US = −5 V. Options (a) −2 A; (b) −1 A; (c) 0 A.
 
 ### Drawing
-Draw NS as a four-terminal rectangle. Connect US across its left port, positive above. Across the right port draw a series loop with the ammeter above and R on the right. Retain the same current reference for every operating point.
+Draw a rectangle, about twice as wide as tall, write NS inside, and add two short port leads on each vertical side, one near the top and one near the bottom. Outside the left side, join its two leads with a rectangular loop; on the loop's outer vertical line draw a small circle on the line, + on the top side and − on the bottom side, write US beside it. Outside the right side, join its two leads with another rectangular loop. On its top line put a small circle labelled ammeter; on its right vertical line put a small box on the line, write R beside it. Retain the same current reference for every operating point; the reference text does not specify its direction.
 
 ### Verified solution
 \[
@@ -1026,7 +1052,10 @@ i(-5)=0.2(-5)+1=\boxed{0\ \mathrm A}.
 “Find equivalent R0.”
 
 ### Drawing
-Place a upper right, b below. From a draw 4 Ω leftward to x, with test current i:a→x and voltage u = Va−Vb. Between x and b draw a left 8 Ω branch with i1 upward from b to x. In a centre branch draw 4 Ω above dependent voltage source 2i1, negative above and positive at b; draw i2 upward.
+Draw a rectangle, about twice as wide as tall. Add a middle vertical line. Leave a gap in the right vertical line, write a and b at the upper and lower ends. Label the top-left corner x; put a dot at each junction.
+- Top line between the middle junction and a: a small box on the line, write 4 Ω beside it. Draw test current i leftward, a→x, and mark u = Va−Vb.
+- Left vertical line: a small box on the line, write 8 Ω beside it, i1 upward.
+- Middle vertical line, upper half: a small box on the line, write 4 Ω beside it; lower half: a small diamond, + on the bottom side and − on the top side, write 2i1 beside it, i2 upward. The bottom line is an ideal wire to b.
 
 ### Verified solution
 \[
@@ -1053,7 +1082,10 @@ u=4i-8i_1=4i+(8/2.5)i=7.2i.
 “Use superposition theorem to find Us.” Page 38 asks for Us′, the 10 V source contribution: A 4 V; B −4 V; C 14 V; D −6 V.
 
 ### Drawing
-Draw bottom ground. At 9 o’clock draw 10 V positive above. Connect its upper terminal through 6 Ω rightward to A, with I1 rightward. Connect A downward through 4 Ω to ground. From A draw dependent voltage source 10I1 rightward to B, positive at A and negative at B. Connect 4 A upward from ground to B. Mark Us = VB, positive above.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-middle junction A, top-right B, and bottom line ground. Put a dot at every junction.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write 10 V beside it; top line, left half: a small box on the line, write 6 Ω beside it, I1 rightward.
+- Middle vertical line: a small box on the line, write 4 Ω beside it; top line, right half: a small diamond, + on the left side and − on the right side, write 10I1 beside it.
+- Right vertical line: a small circle with an arrow inside pointing up, write 4 A beside it. Mark Us = VB, + above and − at ground.
 
 ### Verified solution
 10 V alone: open the independent current source, retain the dependent source.
@@ -1094,7 +1126,7 @@ I_1=-0.6\ \mathrm A,\quad U_s=13.6-10(-0.6)=19.6\ \mathrm V.
 Reversing iS1 and uS2, keeping uS3 unchanged, gives 0.5uab. Reversing iS1 and uS3, keeping uS2 unchanged, gives 0.3uab. Find the multiple of the original output when only iS1 is reversed.
 
 ### Drawing
-Draw NR as a multiport rectangle. Connect the left current source arrow upward; upper voltage source positive left and negative right; lower source negative left and positive right. Place output a above b on the right, with uab = Va−Vb.
+Draw a rectangle, about twice as wide as tall, write NR inside. Add the source ports on its left, top, and bottom sides, and two open output leads on the right, a above b. Across the left port draw an outer rectangular loop; on its outer vertical line draw a small circle with an arrow inside pointing up, write iS1 beside it. Across the upper source port draw a rectangular loop whose outer horizontal line contains a small circle on the line, + on the left side and − on the right side, write uS2 beside it. Across the lower source port draw a rectangular loop whose outer horizontal line contains a small circle on the line, + on the right side and − on the left side, write uS3 beside it. Keep distinct port wires unjoined. Mark uab = Va−Vb, + at a and − at b.
 
 ### Verified solution
 Let original source contributions be A, B, C and original output U:
@@ -1119,7 +1151,7 @@ C=(U+0.5U)/2=0.75U,\quad B=(U+0.3U)/2=0.65U.
 “N is a net without sources.” IS = 3 A gives U = 1 V. Find IS for U = −2 V. Options (a) unknown; (b) 6 A; (c) −6 A; (d) −3 A.
 
 ### Drawing
-Draw N as a four-terminal rectangle, input current source across the left port with arrow upward, and R across the right port with U positive above.
+Draw a rectangle, about twice as wide as tall, write N inside, and add two short leads on each vertical side, one near the top and one near the bottom. Join the left lead pair by an outer rectangular loop; on its outer vertical line draw a small circle with an arrow inside pointing up, write IS beside it. Join the right lead pair by another outer rectangular loop; on its outer vertical line draw a small box on the line, write R beside it. Mark U across R, + above and − below.
 
 ### Verified solution under the intended linear-network assumption
 \[
@@ -1136,7 +1168,10 @@ U=kI_S,\quad k=1/3\ \mathrm{V/A},\quad
 “Please find Thevenin equivalent circuit.”
 
 ### Drawing
-Place b on the bottom ground conductor, x upper left, a upper right. Draw 3 A upward from b to x, in parallel with 5 Ω. Connect x through 2 Ω rightward to a. From a downward draw 3 Ω then a 10 V source positive above to b. Define uoc = Va−Vb and i upward through 3 Ω.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-middle junction x, top-right a, and common bottom line b, marked ground. Put a dot at every junction.
+- Left vertical line: a small circle with an arrow inside pointing up, write 3 A beside it; middle vertical line: a small box on the line, write 5 Ω beside it.
+- Top line, right half: a small box on the line, write 2 Ω beside it.
+- Right vertical line, upper half: a small box on the line, write 3 Ω beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write 10 V beside it. Define uoc = Va−Vb, + at a and − at b; draw i upward through 3 Ω.
 
 ### Verified solution
 \[
@@ -1149,7 +1184,7 @@ Open the 3 A source and short the 10 V source:
 \[
 \boxed{R_{\mathrm{Th}}=3\parallel(2+5)=21/10=2.1\ \Omega}.
 \]
-Equivalent drawing: from a downward draw 2.1 Ω then an 11.5 V source positive above and negative at b.
+Equivalent drawing: Draw a straight vertical line with open terminals a at the top and b at the bottom. On its upper half draw a small box on the line, write 2.1 Ω beside it; on its lower half draw a small circle on the line, + on the top side and − on the bottom side, write 11.5 V beside it.
 
 ---
 
@@ -1159,7 +1194,10 @@ Equivalent drawing: from a downward draw 2.1 Ω then an 11.5 V source positive a
 For Rx = 1.2 Ω and 5.2 Ω find I, directed a→b. Page 45 asks Uoc: A 10; B −10; C −2; D 2 V. Page 46 asks R0: A 4.8; B 10; C 2.4; D 5 Ω.
 
 ### Drawing
-Draw diamond nodes a at 12 o’clock, L at 9, H at 3, b at 6. Connect L–a with 4 Ω, a–H with 6 Ω, L–b with 6 Ω, b–H with 4 Ω. Connect 10 V between L and H positive at L. Connect Rx vertically a→b with I downward.
+Draw a diamond, about twice as wide as tall. Put a dot at each corner: a at the top, L at the left, H at the right, b at the bottom.
+- Upper-left side: a small box on the line, write 4 Ω beside it; upper-right side: a small box on the line, write 6 Ω beside it; lower-left side: a small box on the line, write 6 Ω beside it; lower-right side: a small box on the line, write 4 Ω beside it.
+- Add a vertical line between a and b; at its centre draw a small box on the line, write Rx beside it, with I downward.
+- Add a horizontal line between L and H; at its centre draw a small circle on the line, + on the left side and − on the right side, write 10 V beside it. At the crossing of the horizontal and vertical lines use a small wire hump and no dot: these two lines are not connected.
 
 ### Verified solution
 Remove Rx and set VH = 0, VL = 10 V:
@@ -1180,7 +1218,7 @@ I=2/(4.8+R_x),
 \boxed{I(1.2\ \Omega)=1/3\ \mathrm A\approx0.3333\ \mathrm A},\quad
 \boxed{I(5.2\ \Omega)=0.2\ \mathrm A}.
 \]
-**Page 45 answer D; page 46 answer A.** Equivalent drawing: a downward through 4.8 Ω then a 2 V source positive above to b; Rx in a separate a-to-b branch.
+**Page 45 answer D; page 46 answer A.** Equivalent drawing: Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line, upper half, draw a small box on the line, write 4.8 Ω beside it; lower half, draw a small circle on the line, + on the top side and − on the bottom side, write 2 V beside it. On the right vertical line, at its centre, draw a small box on the line, write Rx beside it.
 
 ---
 
@@ -1190,7 +1228,10 @@ I=2/(4.8+R_x),
 “(1) R = 10 Ω, i = ? (2) if i = 1 A, R = ?”
 
 ### Drawing
-Draw bottom ground. At 9 o’clock draw a 6 V source positive above. Across the top draw its upper terminal—3 Ω—x—8 Ω—a. Connect x downward through 6 Ω to ground. From a to ground draw R, a 2 A source arrow upward, and 10 Ω as three parallel branches. Draw i downward through R.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 3 internal vertical lines between the top and bottom lines, giving 5 parallel branches. Label the first internal top junction x, and the next top junction a; mark the bottom line ground. Put a dot at every junction.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write 6 V beside it. Top line, first section: a small box on the line, write 3 Ω beside it; second section: a small box on the line, write 8 Ω beside it; remaining top sections are ideal wires.
+- First internal vertical line: a small box on the line, write 6 Ω beside it. Second internal vertical line: a small box on the line, write R beside it, i downward.
+- Third internal vertical line: a small circle with an arrow inside pointing up, write 2 A beside it; right vertical line: a small box on the line, write 10 Ω beside it.
 
 ### Verified solution
 Remove R:
@@ -1228,7 +1269,11 @@ i=12/(5+R).
 “When can we get maximum power, and how much is it?” Determine load R and its maximum power.
 
 ### Drawing
-Draw bottom ground and top nodes x, y, a from left to right. Connect x to ground through two separate branches: 20 Ω then 15 V positive above; 20 Ω then 5 V positive above. Connect x–10 Ω–y–10 Ω–a. Draw 2 A upward from ground to y. From a downward draw 5 Ω then 85 V positive above to ground. Connect variable R separately from a to ground.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 3 internal vertical lines between the top and bottom lines, giving 5 parallel branches. Label the second vertical line's top x, third y, fourth a; mark the bottom line ground. Put a dot at every junction.
+- First and second vertical lines, upper halves: a small box on the line, write 20 Ω beside it on each; lower halves: respectively a small circle on the line, + on the top side and − on the bottom side, write 15 V beside it and a small circle on the line, + on the top side and − on the bottom side, write 5 V beside it. Their tops share x by an ideal wire.
+- Top line, x-to-y section and y-to-a section: a small box on the line, write 10 Ω beside it on each.
+- Third vertical line: a small circle with an arrow inside pointing up, write 2 A beside it. Fourth vertical line, upper half: a small box on the line, write 5 Ω beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write 85 V beside it.
+- Right vertical line: a small box on the line, write variable R beside it. Its top joins a by an ideal wire.
 
 ### Verified solution
 The two left branches combine to
@@ -1265,7 +1310,7 @@ For positive resistive R, maximum occurs at
 \]
 At maximum power, VR = 40 V and IR = 40/(30/7) = 28/3 A.
 
-Equivalent drawing: a downward through 30/7 Ω then an 80 V source positive above to ground; R in a separate branch.
+Equivalent drawing: Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line ground, with a dot on each. On the left vertical line, upper half, draw a small box on the line, write 30/7 Ω beside it; lower half, draw a small circle on the line, + on the top side and − on the bottom side, write 80 V beside it. On the right vertical line, at its centre, draw a small box on the line, write R beside it.
 
 ---
 
@@ -1275,7 +1320,10 @@ Equivalent drawing: a downward through 30/7 Ω then an 80 V source positive abov
 “When R = 8 Ω, I = 1 A. When I = 0.5 A, find R.”
 
 ### Drawing
-Place x upper left, a upper right, ground below. Connect 6 Ω downward from x to ground with I1 downward; in parallel draw independent IS downward. Between x and a draw two branches: 4 Ω then US negative toward x and positive toward a; dependent current source 3I1 arrow x→a. Connect R downward from a to ground with I downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Add a small rectangle above the top line between the middle and right vertical lines. Label its left end x, right end a, and the common bottom line ground. Put a dot at every junction.
+- Left vertical line: a small circle with an arrow inside pointing down, write IS beside it; middle vertical line: a small box on the line, write 6 Ω beside it, I1 downward.
+- Small rectangle, lower horizontal side, left half: a small box on the line, write 4 Ω beside it; right half: a small circle on the line, + on the right side and − on the left side, write US beside it. Upper horizontal side: a small diamond with an arrow inside pointing right, write 3I1 beside it.
+- Right vertical line: a small box on the line, write R beside it, I downward.
 
 ### Verified solution
 Open independent IS and short independent US; retain the dependent source. Apply test current it entering a with voltage ut. The only ground branch gives
@@ -1296,7 +1344,7 @@ From the initial operating point:
 \[
 0.5=30/(22+R)\Rightarrow\boxed{R=38\ \Omega}.
 \]
-Equivalent drawing: a downward through 22 Ω then a 30 V source positive above to ground; R separately across a and ground.
+Equivalent drawing: Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line ground, with a dot on each. On the left vertical line, upper half, draw a small box on the line, write 22 Ω beside it; lower half, draw a small circle on the line, + on the top side and − on the bottom side, write 30 V beside it. On the right vertical line, at its centre, draw a small box on the line, write R beside it.
 
 ---
 
@@ -1306,7 +1354,10 @@ Equivalent drawing: a downward through 22 Ω then a 30 V source positive above t
 “(1) Find the Thévenin equivalent circuit of the active two-terminal network with terminals a and b as the port. (2) Determine the value of R for which maximum power is delivered to it, and calculate this maximum power.” (10 marks.)
 
 ### Drawing
-Draw bottom reference b. Across the top place L, x, a from left to right. Draw 4 V upward from b to L positive at L. Connect L–8 Ω–x, marking u1 = VL−Vx positive left. Connect x–5 Ω–a. From x downward draw 2 Ω then dependent voltage source 0.25u1, negative above and positive at b. Draw 3 A upward from b to a. Connect load R separately from a to b, current downward.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 2 internal vertical lines between the top and bottom lines, giving 4 parallel branches. Label the top-left corner L, first internal top junction x, second internal top junction a, and bottom line b, marked reference. Put a dot at every junction.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write 4 V beside it. Top line, first section: a small box on the line, write 8 Ω beside it, u1 = VL−Vx, + left and − right. Top line, second section: a small box on the line, write 5 Ω beside it; last section is ideal wire.
+- First internal vertical line, upper half: a small box on the line, write 2 Ω beside it; lower half: a small diamond, + on the bottom side and − on the top side, write 0.25u1 beside it.
+- Second internal vertical line: a small circle with an arrow inside pointing up, write 3 A beside it. Right vertical line: a small box on the line, write load R beside it, current downward.
 
 ### Verified solution: open-circuit voltage
 Remove R. The 3 A source drives 3 A from a toward x through 5 Ω:
@@ -1352,7 +1403,7 @@ V_x=2i_t,\quad u_t=V_x+5i_t=7i_t,
 \[
 I_R=21/(7+7)=1.5\ \mathrm A,\quad V_R=10.5\ \mathrm V.
 \]
-Equivalent drawing: from a downward draw 7 Ω then a 21 V source positive above and negative at b; connect R separately a-to-b.
+Equivalent drawing: Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line, upper half, draw a small box on the line, write 7 Ω beside it; lower half, draw a small circle on the line, + on the top side and − on the bottom side, write 21 V beside it. On the right vertical line, at its centre, draw a small box on the line, write R beside it.
 
 ---
 
@@ -1492,7 +1543,7 @@ i_1=10\cos(\omega t+30^\circ)\ \mathrm A,\qquad
 \]
 
 ### Current-arrow directions
-Draw one node with \(i_2\) entering from the lower left, \(i_1\) leaving vertically upward, and \(i_3\) leaving toward the lower right.
+Draw an upside-down Y. Put a dot at the meeting point. On the lower-left line draw \(i_2\) toward the dot, diagonally upward and rightward. On the upper vertical line draw \(i_1\) upward away from the dot. On the lower-right line draw \(i_3\) diagonally downward and rightward away from the dot.
 
 ### Solution
 \[
@@ -1519,12 +1570,11 @@ i_2=i_1+i_3\quad\Longrightarrow\quad \dot I_{3m}=\dot I_{2m}-\dot I_{1m}.
 **Task shown:** Construct the phasor diagram with \(\dot U_R\) as reference.
 
 ### Circuit-drawing directions
-Draw a source on the left, positive at its upper terminal. From its upper terminal draw \(L\) rightward to node \(a\). Connect \(C\) and \(R\) as separate vertical branches from \(a\) to the common bottom return.
-
-- \(I_L\): rightward through \(L\).
-- \(I_C,I_R\): downward through their respective branches.
-- \(U_L\): \(+\) left, \(-\) right.
-- \(U_C,U_R\): \(+\) top, \(-\) bottom.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-middle junction \(a\); put a dot at every junction. The bottom line is the common return.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write the source beside it.
+- Top line, left half: a row of small bumps, write \(L\) beside it. Top line, right half: ideal wire.
+- Middle vertical line: two short parallel lines across the line, write \(C\) beside them; right vertical line: a small box on the line, write \(R\) beside it.
+- Draw \(I_L\) rightward through \(L\), and \(I_C,I_R\) downward through their respective branches. Mark \(U_L\) \(+\) left and \(-\) right, and \(U_C,U_R\) \(+\) top and \(-\) bottom.
 
 ### Solution
 Let
@@ -1551,7 +1601,7 @@ Then
 
 ### Phasor-drawing directions
 1. Draw \(\dot U_R=\dot U_C\) along \(+x\), length proportional to \(V\).
-2. On the current scale, draw \(\dot I_R\) along \(+x\), length \(V/R\); from its tip draw \(\dot I_C\) vertically upward, length \(\omega CV\).
+2. On the current scale, draw \(\dot I_R\) along \(+x\), length \(V/R\); beginning at its endpoint, draw \(\dot I_C\) vertically upward, length \(\omega CV\).
 3. Draw \(\dot I_L\) from the current origin to the resulting tip, angle \(\theta\).
 4. From the voltage tip \((V,0)\), draw \(\dot U_L\), length \(\omega L|\dot I_L|\), angle \(\theta+90^\circ\).
 5. Draw \(\dot U\) from the voltage origin to the final voltage tip.
@@ -1563,13 +1613,10 @@ Then
 **Task:** “Draw the phasor graph.”
 
 ### Circuit-drawing directions
-From the upper input terminal, place \(R_1\), then \(L\), left-to-right in series to node \(a\). Connect \(C\) and \(R_2\) vertically in parallel from \(a\) to the lower input terminal.
-
-- \(I\): rightward through \(R_1,L\).
-- \(I_C,I_{R2}\): downward.
-- \(U_{R1},U_L\): \(+\) left, \(-\) right.
-- \(U_2\): \(+\) at \(a\), \(-\) at the lower return.
-- \(U_S\): \(+\) upper input, \(-\) lower input.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Leave a gap in the left vertical line, write upper input and lower input at the two ends. Label the top-middle junction \(a\); put a dot at every junction.
+- Top line, left half, at two spaced positions in left-to-right order: a small box on the line, write \(R_1\) beside it; a row of small bumps, write \(L\) beside it. Top line, right half: ideal wire.
+- Middle vertical line: two short parallel lines across the line, write \(C\) beside them; right vertical line: a small box on the line, write \(R_2\) beside it.
+- Draw \(I\) rightward through \(R_1,L\), and \(I_C,I_{R2}\) downward through their respective branches. Mark \(U_{R1},U_L\) \(+\) left and \(-\) right, \(U_2\) \(+\) at \(a\) and \(-\) at the lower return, and \(U_S\) \(+\) upper input and \(-\) lower input.
 
 ### Solution
 Choose
@@ -1616,7 +1663,7 @@ Z_1=10+j6.28,\quad Z_2=20-j31.9,\quad Z_3=15+j15.7\quad(\Omega).
 \]
 
 ### Circuit-drawing directions
-Draw \(a\)—\(Z_3\)—node \(c\). Connect \(Z_1\) and \(Z_2\) in parallel from \(c\) to \(b\).
+Draw a rectangle, about twice as wide as tall. Label the top-left corner \(c\) and the bottom line \(b\). Add a middle vertical line. Leave a gap in the right vertical line, write \(a\) and \(b\) at the upper and lower ends. On the top line, to the right of the middle vertical junction and before \(a\), draw a small box on the line, write \(Z_3\) beside it. On the left and middle vertical lines draw a small box on the line, write \(Z_1\) and \(Z_2\), respectively, beside it. Put a dot at each wire junction. The boxes represent impedances, not extra resistors.
 
 ### Solution
 \[
@@ -1652,13 +1699,11 @@ U=100\ \mathrm V,\qquad \omega=314\ \mathrm{rad/s}.
 \]
 
 ### Circuit-drawing directions
-Draw the source at the left, \(+\) upper and \(-\) lower. Between its upper node \(a\) and node \(b\), draw \(R_1\) and \(C\) in parallel. From \(b\), draw \(R_2\), then \(L\), in series to the source’s lower terminal.
-
-- \(I_1\): from the source upper terminal toward \(a\).
-- \(I_2\): \(a\to b\) through \(R_1\).
-- \(I_3\): \(a\to b\) through \(C\).
-- \(I_1=I_2+I_3\); current through \(R_2,L\) is \(I_1\).
-- Passive voltage polarities: positive where each indicated current enters.
+Draw a rectangle, about twice as wide as tall. Add a small rectangle above the left half of the top line, with its left junction \(a\) at the top-left corner and right junction \(b\) halfway along the top line. Put a dot at every junction.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write \(U=100\ \mathrm V\) beside it.
+- Small rectangle, lower horizontal side: a small box on the line, write \(R_1=1000\ \Omega\) beside it; upper horizontal side: two short parallel lines across the line, write \(C=10\ \mu\mathrm F\) beside them.
+- Top line, to the right of \(b\): a small box on the line, write \(R_2=10\ \Omega\) beside it; right vertical line: a row of small bumps, write \(L=500\ \mathrm{mH}\) beside it. Bottom line: ideal return wire.
+- Draw \(I_1\) upward on the source's upper lead toward \(a\), \(I_2\) rightward through \(R_1\), and \(I_3\) rightward through \(C\). Mark \(I_1=I_2+I_3\); draw \(I_1\) rightward through \(R_2\) and downward through \(L\). Mark passive voltage polarities \(+\) where each indicated current enters and \(-\) where it leaves.
 
 ### Solution
 Choose the RMS reference
@@ -1721,7 +1766,7 @@ Z_1=10\ \Omega,\quad U_1=20\ \mathrm V,\quad U_2=89.4\ \mathrm V,\quad U=100\ \m
 find \(Z_2\). Determine whether both conjugate solutions are valid.
 
 ### Circuit-drawing directions
-Draw \(Z_1\), then \(Z_2\), left-to-right in series, with current \(I\) rightward. Mark \(U_1,U_2\) positive at each component’s left terminal and negative at its right terminal. Mark total \(U\) positive at the left input and negative at the right input.
+Draw a straight horizontal line with an open input terminal at each end. At one third of the length draw a small box on the line, write \(Z_1\) beside it; at two thirds draw a small box on the line, write \(Z_2\) beside it. These boxes represent impedances. Draw \(I\) rightward. Mark \(U_1,U_2\) \(+\) at each box's left terminal and \(-\) at its right terminal. Mark total \(U\) \(+\) at the left input and \(-\) at the right input.
 
 ### Solution
 Choose
@@ -1786,14 +1831,10 @@ I_1=I_2=10\ \mathrm A,\qquad U=100\ \mathrm V,
 with \(U\) and \(I\) in phase, find \(I,R,X_C,X_L\).
 
 ### Circuit-drawing directions
-Draw \(jX_L\) in series from the upper input to node \(a\). Connect \(-jX_C\) and \(R\) as vertical parallel branches from \(a\) to the lower input.
-
-- \(I\): rightward through \(jX_L\).
-- \(I_1\): downward through \(-jX_C\).
-- \(I_2\): downward through \(R\).
-- \(U_1\): \(+\) left and \(-\) right across the inductor.
-- \(U_2\): \(+\) at \(a\), \(-\) at the return.
-- \(U\): \(+\) upper input, \(-\) lower input.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Leave a gap in the left vertical line, write upper input and lower input at the two ends. Label the top-middle junction \(a\); put a dot at every junction.
+- Top line, left half: a row of small bumps, write \(jX_L\) beside it. Top line, right half: ideal wire.
+- Middle vertical line: two short parallel lines across the line, write \(-jX_C\) beside them; right vertical line: a small box on the line, write \(R\) beside it.
+- Draw \(I\) rightward through \(jX_L\), \(I_1\) downward through \(-jX_C\), and \(I_2\) downward through \(R\). Mark \(U_1\) \(+\) left and \(-\) right across the inductor, \(U_2\) \(+\) at \(a\) and \(-\) at the return, and \(U\) \(+\) upper input and \(-\) lower input.
 
 ### Solution
 Choose
@@ -1849,7 +1890,7 @@ Equating real and imaginary parts:
   \dot U_2=100\sqrt2,\qquad \dot U_1=jX_L\dot I=-50\sqrt2+j50\sqrt2.
   \]
 - Draw \(U_2\) from \(O\) to \((100\sqrt2,0)\).
-- From that tip draw \(U_1\), length \(100\), angle \(135^\circ\), ending at \((50\sqrt2,50\sqrt2)\).
+- Beginning at that endpoint, draw \(U_1\), length \(100\), angle \(135^\circ\), ending at \((50\sqrt2,50\sqrt2)\).
 - Draw \(U\) from \(O\) to this final tip: length \(100\), angle \(45^\circ\).
 
 ---
@@ -1859,13 +1900,13 @@ Equating real and imaginary parts:
 **Task:** “Write the nodal equations.”
 
 ### Circuit-drawing directions
-Draw nodes \(1,2\) above a common grounded lower wire.
-
-- Between node \(1\) and ground: one branch containing \(Y_1\) in series with current source \(\dot I_{S1}\), arrow upward; a separate branch containing \(Y_2\).
-- Between nodes \(1,2\): \(Y_3\).
-- From node \(2\) to ground: \(Y_4\), then voltage source \(\dot U_{S4}\); separately \(Y_5\), then voltage source \(\dot U_{S5}\).
-- Both voltage sources: \(+\) upper terminal, \(-\) grounded terminal.
-- Define \(\dot U_1,\dot U_2\) relative to ground.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 2 internal vertical lines between the top and bottom lines, giving 4 parallel branches. Label the top-left part \(1\), top-right part \(2\), and common bottom line ground. Put a dot at every junction. Admittances are represented by small boxes, not extra series components.
+- Top line between the two internal vertical lines: a small box on the line, write \(Y_3\) beside it.
+- Left vertical line, upper half: a small box on the line, write \(Y_1\) beside it; lower half: a small circle with an arrow inside pointing up, write \(\dot I_{S1}\) beside it.
+- First internal vertical line: a small box on the line, write \(Y_2\) beside it.
+- Second internal vertical line, upper half: a small box on the line, write \(Y_4\) beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write \(\dot U_{S4}\) beside it.
+- Right vertical line, upper half: a small box on the line, write \(Y_5\) beside it; lower half: a small circle on the line, + on the top side and − on the bottom side, write \(\dot U_{S5}\) beside it.
+- Define \(\dot U_1,\dot U_2\) relative to ground, \(+\) at their top nodes and \(-\) at ground.
 
 ### Solution
 Node \(1\):
@@ -1898,12 +1939,11 @@ find RMS input current \(I\).
 **Choices:** (a) \(7\ \mathrm A\); (b) \(1\ \mathrm A\); (c) \(-1\ \mathrm A\).
 
 ### Circuit-drawing directions
-Across input terminals marked \(+\) top and \(-\) bottom, draw two parallel branches:
+Draw a rectangle, about twice as wide as tall. Put a dot on the top line and bottom line, with open input leads extending leftward from them. Mark the input \(+\) top and \(-\) bottom.
+1. Left vertical line, at its centre: two short parallel lines across the line, write \(C_1\) beside them, current \(I_1\) downward.
+2. Right vertical line, upper half: a row of small bumps, write \(L\) beside it; lower half: two short parallel lines across the line, write \(C_2\) beside them, current \(I_2\) downward.
 
-1. \(C_1\), current \(I_1\) downward.
-2. \(L\), then \(C_2\), in series, current \(I_2\) downward.
-
-Draw \(I\) entering the upper junction.
+Draw \(I\) rightward along the upper input lead into the upper junction.
 
 ### Solution
 Choose \(\dot U=U\angle0^\circ\). Then
@@ -1942,7 +1982,7 @@ Both branches are capacitive:
 \]
 
 ### Circuit-drawing directions
-From the source’s upper terminal, draw an ideal ammeter, then \(L\), then the switch common terminal. Contact A connects directly to the lower return; contact B connects through \(C\) to the lower return.
+Draw a rectangle, about twice as wide as tall. Erase the left vertical line, leaving the source's upper and lower terminals at the top-left and bottom-left corners; the bottom line is the common return. On the top line, near the left end, draw a small circle labelled ideal ammeter; near the right end draw a row of small bumps, write \(L\) beside it. Put the switch common terminal at the top-right corner. Add an internal vertical line near the right side, with its upper end stopping just below the top line; label that end A. Leave the right vertical line's upper end just below the top-right corner, label it B; on its lower half draw two short parallel lines across the line, write \(C\) beside them. The A line joins the bottom return directly. For switch \(S\), draw a gap bridged by a slanted short line from the common terminal to A in the first position and to B in the second: A closed/B open initially, A open/B closed after moving. No \(t=0\) switching time is specified.
 
 ### Solution
 Let
@@ -1987,14 +2027,12 @@ V_2=100\ \mathrm V,\qquad A_2=10\ \mathrm A,
 find \(V_1\) and \(A_1\).
 
 ### Circuit-drawing directions
-Draw input terminals \(a,b\), left and right.
-
-- Main path: \(a\to A_1\to C_1\to c\).
-- From \(c\) to \(b\), upper branch: \(C_2\), then \(A_2\).
-- From \(c\) to \(b\), lower branch: \(R\), then \(L\).
-- Connect \(V_2\) across \(c,b\); connect \(V_1\) across \(a,b\).
-- Current \(I\): \(a\to c\); \(I_2\): \(c\to b\) through \(C_2\); \(I_R\): \(c\to b\) through \(R,L\).
-- Define \(\dot U_2=V_c-V_b\), \(\dot U=V_a-V_b\), and \(U_{C1}\) positive toward \(a\).
+Draw a rectangle, about twice as wide as tall. Label the top-left corner \(c\) and top-right corner \(b\). Add a horizontal lead leftward at \(c\), ending at open terminal \(a\). Put a dot at every junction.
+- Input lead, left half: a small circle labelled \(A_1\); right half: two short parallel lines across the line, write \(C_1\) beside them.
+- Top line, left half: two short parallel lines across the line, write \(C_2\) beside them; right half: a small circle labelled \(A_2\).
+- Bottom line, left half: a small box on the line, write \(R\) beside it; right half: a row of small bumps, write \(L\) beside it. The two outer vertical lines are ideal wires, making the bottom path another \(c\)-to-\(b\) path.
+- Above the rectangle add a separate horizontal path joining \(c,b\), with a small circle labelled \(V_2\). Below the rectangle add an outer path joining only \(a,b\), with a small circle labelled \(V_1\). At any wire crossing without a connection use a wire hump and no dot.
+- Draw \(I\) rightward on the input lead, \(I_2\) rightward through \(C_2\), and \(I_R\) rightward through \(R,L\). Define \(\dot U_2=V_c-V_b\), \(\dot U=V_a-V_b\), and \(U_{C1}\) \(+\) toward \(a\), \(-\) toward \(c\).
 
 Assume ideal meters.
 
@@ -2031,8 +2069,8 @@ X_{C2}=\frac{U_2}{I_2}=\frac{100}{10}=10\ \Omega,
 \]
 
 ### Phasor-drawing directions
-- Current scale: draw \(I_2\) rightward, length \(10\). From its tip draw \(I_R\), length \(10\sqrt2\), angle \(-135^\circ\), ending directly \(10\) units below the origin. Draw \(I\) downward, length \(10\).
-- Voltage scale: draw \(U_{C1}\) leftward, length \(100\); from its tip draw \(U_2\) downward, length \(100\). Draw total \(U\) from the origin to \((-100,-100)\), length \(100\sqrt2\), angle \(-135^\circ\).
+- Current scale: draw \(I_2\) rightward, length \(10\). Beginning at its endpoint, draw \(I_R\), length \(10\sqrt2\), angle \(-135^\circ\), ending directly \(10\) units below the origin. Draw \(I\) downward, length \(10\).
+- Voltage scale: draw \(U_{C1}\) leftward, length \(100\); beginning at its endpoint, draw \(U_2\) downward, length \(100\). Draw total \(U\) from the origin to \((-100,-100)\), length \(100\sqrt2\), angle \(-135^\circ\).
 
 ---
 
@@ -2044,7 +2082,11 @@ Given U̇S = 100∠0° V, R1 = 50 Ω, R2 = 40 Ω, XL = 60 Ω, XC = 30 Ω:
 - Page 77: “Please calculate I, I1, I2.”
 
 ### Circuit drawing
-Place the source at 9 o’clock, + above and − below; label its lower terminal 0. From its upper terminal draw R1 east to node A. From A draw the capacitor −j30 Ω south to 0; also draw R2 = 40 Ω east, followed by j60 Ω south to 0. Draw supply current east through R1, capacitor current south from A, and RL current east through R2 and then south through L.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-middle junction A and bottom line 0; put a dot at every junction.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write the source value U̇S = 100∠0° V beside it.
+- Top line, left half: a small box on the line, write R1 = 50 Ω beside it; right half: a small box on the line, write R2 = 40 Ω beside it.
+- Middle vertical line: two short parallel lines across the line, write −j30 Ω beside them; right vertical line: a row of small bumps, write j60 Ω beside it.
+- Draw supply current rightward through R1, capacitor current downward from A, and RL current rightward through R2 and downward through L. Use the original-page current labels in the table below.
 
 ### Independently verified solution
 \[
@@ -2085,7 +2127,7 @@ Z=50+Z_p=64.4-j40.8=76.2365\angle-32.3559^\circ\ \Omega.
 U1 = 81.65 V, U2 = 111.54 V, XC = 50 Ω, U = 100 V; R = ?, XL = ?.
 
 ### Circuit drawing
-Place input A above return 0. From A draw a capacitor east to B, then R south followed by jXL south to 0. Connect V1 across A–B and V2 across B–0. Draw I entering A toward the capacitor. Take U̇ = VA − V0.
+Draw a rectangle, about twice as wide as tall. Leave a gap in the left vertical line, write A and 0 at the upper and lower ends. Label the top-right corner B. On the top line draw two short parallel lines across the line, write XC = 50 Ω beside them; on the right vertical line, upper half, draw a small box on the line, write R beside it; lower half, draw a row of small bumps, write jXL beside it. The bottom line is an ideal return wire. Add an outer rectangular path above the top side joining A–B, with a small circle labelled V1 on its upper horizontal line. Add another outer rectangular path beside the right side joining B–0, with a small circle labelled V2 on its outer vertical line. Put a dot at each junction. Draw I entering A rightward toward the capacitor. Take U̇ = VA − V0.
 
 ### Independently verified solution
 \[
@@ -2112,7 +2154,7 @@ R=\sqrt{\left(\frac{111.54}{1.633}\right)^2-34.1543^2}
 “If f = 50 Hz, the ideal effective voltage value is U = 50 V, and the ideal effective current value is I = 1 A, the value of wattmeter is P = 30 W. Please find R and L.”
 
 ### Circuit drawing
-Place supply A above 0, with U positive at A. From A draw the ammeter east, then the wattmeter current coil east, then R and L in series south to 0. Connect the voltmeter across A–0. Connect the wattmeter voltage coil between the load-side upper line and 0; put its starred voltage terminal on the upper line and its starred current terminal toward the supply. Draw I from A toward the load.
+Draw a rectangle, about twice as wide as tall. Leave a gap in the left vertical line, write A and 0 at the upper and lower ends; mark U + at A and − at 0. On the top line, left half, draw a small circle labelled ammeter; right half, draw the wattmeter current coil. On the right vertical line, upper half, draw a small box on the line, write R beside it; lower half, draw a row of small bumps, write L beside it. Add a separate vertical meter branch across A–0 with a small circle labelled voltmeter. Add a separate vertical wattmeter voltage-coil branch between the load-side upper line and 0. Put a dot at every junction. Put the starred voltage terminal on the upper line and the starred current terminal on the supply side. Draw I rightward from A toward the load.
 
 ### Independently verified solution
 \[
@@ -2132,7 +2174,7 @@ X_L=\sqrt{50^2-30^2}=40\ \Omega,
 Given U = 220 V, I = 2 A, W1 = 400 W, W2 = 100 W, U2 = 64 V: “Find R1, XL1, R2, XL2.”
 
 ### Circuit drawing
-Place supply A above 0. From A proceed east through the W1 current coil, R1 and jXL1 to B; then through the W2 current coil, R2 and jXL2, returning to 0 through the ammeter. Connect V1 and the W1 voltage coil across A–0; V2 and the W2 voltage coil across B–0. Starred current-coil terminals face the supply; starred voltage-coil terminals connect to the upper nodes.
+Draw a rectangle, about twice as wide as tall. Leave a gap in the left vertical line, write A and 0 at the upper and lower ends. On the top line, left to right at three spaced positions, draw the W1 current coil, a small box on the line, write R1 beside it, and a row of small bumps, write jXL1 beside it; label the top-right corner B. On the right vertical line, top to bottom at three spaced positions, draw the W2 current coil, a small box on the line, write R2 beside it, and a row of small bumps, write jXL2 beside it. On the bottom line draw a small circle labelled ammeter. Add separate meter branches across A–0 for V1 and the W1 voltage coil, and across B–0 for V2 and the W2 voltage coil. Use a small circle for each voltmeter, labelled V1 or V2. Put a dot at every junction and a wire hump without a dot at unconnected crossings. Starred current-coil terminals face the supply; starred voltage-coil terminals connect to the upper nodes.
 
 ### Independently verified solution
 \[
@@ -2163,7 +2205,10 @@ R_2=\frac{100}{2^2}=\boxed{25\ \Omega},
 Page 79 choices: A 0.2 mA; B 0.25 mA; C −0.25 mA; D −0.2 mA.
 
 ### Circuit drawing
-Place the 10 V source at 9 o’clock, + above and − at ground 0. Draw 10 kΩ east from its upper terminal to A. From A draw the capacitor south to 0, with uC positive at A and iC south. In another branch draw 40 kΩ south followed by switch S to 0. S is closed before t = 0 and opens at t = 0.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-middle junction A and bottom line 0, marked ground. Put a dot at every junction.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write 10 V beside it; top line, left half: a small box on the line, write 10 kΩ beside it. Top line, right half: ideal wire.
+- Middle vertical line: two short parallel lines across the line, write the capacitor beside them, uC + above at A and − below at 0, iC downward.
+- Right vertical line, upper half: a small box on the line, write 40 kΩ beside it; lower half: a gap bridged by a slanted short line, note S closed before t = 0, opens at t = 0.
 
 ### Independently verified solution
 \[
@@ -2187,7 +2232,11 @@ u_C(0^-)=10\frac{40}{10+40}=8\ \mathrm V,
 “When t < 0, the circuit is steady; t = 0 the switch is on. Find iL(0+), uC(0+), u1(0+), uL(0+) and iC(0+).”
 
 ### Circuit drawing
-Place the 12 V source at 9 o’clock, + above and − at ground 0. Draw 4 Ω east from its upper terminal to A, then L east to B. From A draw switch S, then 2 Ω, south to 0; S closes at t = 0. From B draw 6 Ω and C in parallel south to 0. Mark u1 positive at the top of 2 Ω, uC positive at B, and both negative at 0. Mark uL positive at A and negative at B. Draw iL from A to B, i2 south through 6 Ω, and iC from B into C.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 2 internal vertical lines between the top and bottom lines, giving 4 parallel branches. Label the first internal top junction A, second internal top junction B, and bottom line 0, marked ground. Put a dot at every junction.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write 12 V beside it. Top line, first section: a small box on the line, write 4 Ω beside it; second section: a row of small bumps, write L beside it; last section: ideal wire.
+- First internal vertical line, upper half: a gap bridged by a slanted short line, note S open before t = 0, closes at t = 0; lower half: a small box on the line, write 2 Ω beside it.
+- Second internal vertical line: a small box on the line, write 6 Ω beside it; right vertical line: two short parallel lines across the line, write C beside them.
+- Mark u1 + at the top of 2 Ω and − at 0; uC + at B and − at 0; uL + at A and − at B. Draw iL rightward A to B, i2 downward through 6 Ω, and iC downward from B into C.
 
 ### Independently verified solution
 Before switching, L is a DC short and C a DC open:
@@ -2223,7 +2272,11 @@ i_2(0^+)=\frac{7.2}{6}=1.2\ \mathrm A,
 Page 84 choices: A 0 V; B 0.5 V; C 1 V; D 2 V.
 
 ### Circuit drawing
-Draw ground 0 along the bottom. Draw a 1 A current source north from 0 to A, with 2 Ω in parallel from A south to 0. Draw 1 Ω east from A to B. From B draw C = 4 F south to 0; also draw switch S east, followed by the right 1 Ω south to 0. S closes at t = 0. Mark uC positive at B. For pages 82–83, mark uR = VA, positive above the left 2 Ω. For page 84, mark uR positive above the right 1 Ω and negative below it.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 2 internal vertical lines between the top and bottom lines, giving 4 parallel branches. Label the first internal top junction A, second internal top junction B, and bottom line 0, marked ground. Put a dot at every junction.
+- Left vertical line: a small circle with an arrow inside pointing up, write 1 A beside it; first internal vertical line: a small box on the line, write 2 Ω beside it. Their tops share A by an ideal wire.
+- Top line, between A and B: a small box on the line, write 1 Ω beside it; between B and the right corner: a gap bridged by a slanted short line, note S open before t = 0, closes at t = 0.
+- Second internal vertical line: two short parallel lines across the line, write C = 4 F beside them; right vertical line: a small box on the line, write right 1 Ω beside it.
+- Mark uC + at B and − at 0. For pages 82–83, mark uR = VA, + above and − below the left 2 Ω. For page 84, mark uR + above and − below the right 1 Ω.
 
 ### Independently verified solution
 \[
@@ -2262,7 +2315,11 @@ u_R(\infty)=V_A(\infty)\frac{1}{1+1}
 “When t < 0, the circuit is steady as fig. (a) shows. When t = 0, the switch closed. What is uC and i when t > 0?”
 
 ### Circuit drawing
-Draw ground 0 along the bottom. Draw a 2 A source north from 0 to A, with 30 Ω from A south to 0. Draw S east from A to B, closing at t = 0. Draw 0.5 F south from B to 0, with uC positive at B. Draw 60 Ω east from B to D, with i east. Draw a 30 V source south from D to 0, + at D and − at 0.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 2 internal vertical lines between the top and bottom lines, giving 4 parallel branches. Label the first internal top junction A, second internal top junction B, top-right corner D, and bottom line 0, marked ground. Put a dot at every junction.
+- Left vertical line: a small circle with an arrow inside pointing up, write 2 A beside it; first internal vertical line: a small box on the line, write 30 Ω beside it. Their tops share A by an ideal wire.
+- Top line, between A and B: a gap bridged by a slanted short line, note S open before t = 0, closes at t = 0; between B and D: a small box on the line, write 60 Ω beside it, i rightward.
+- Second internal vertical line: two short parallel lines across the line, write 0.5 F beside them, uC + at B and − at 0.
+- Right vertical line: a small circle on the line, + on the top side and − on the bottom side, write 30 V beside it.
 
 ### Independently verified solution
 \[
@@ -2294,7 +2351,11 @@ i(t)=\frac{u_C(t)-30}{60}
 “When t < 0, the circuit is steady. US1 = 38 V, US2 = 12 V, R1 = 20 Ω, R2 = 5 Ω, R3 = 6 Ω, L = 0.2 H. Find the current i (t ≥ 0).”
 
 ### Circuit drawing consistent with page 87 and the worked equations
-Draw US1 at 9 o’clock, + above and − at ground 0. From its upper terminal draw R1 east to A, then R3 east and L south to D. Draw iL south through L. From A draw R2 and S in series south to 0, with S closing at t = 0. Draw US2 along the bottom between 0 and D, − at 0 and + at D.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-middle junction A, bottom-left corner 0, marked ground, and bottom-right corner D. Put a dot at every junction.
+- Left vertical line: a small circle on the line, + on the top side and − on the bottom side, write US1 = 38 V beside it. Top line, left half: a small box on the line, write R1 = 20 Ω beside it; right half: a small box on the line, write R3 = 6 Ω beside it.
+- Right vertical line: a row of small bumps, write L = 0.2 H beside it, iL downward.
+- Middle vertical line, upper half: a small box on the line, write R2 = 5 Ω beside it; lower half: a gap bridged by a slanted short line, note S open before t = 0, closes at t = 0.
+- Bottom line between the middle junction and D: a small circle on the line, + on the right side and − on the left side, write US2 = 12 V beside it. The rest of the bottom line is an ideal wire to 0.
 
 ### Independently verified solution
 \[
@@ -2335,10 +2396,13 @@ i_L(0^-)=\frac{38+12}{26}=\frac{25}{13}\ \mathrm A,
 “i(0−) = 10 A, L = (1/6) H. When t ≥ 0, find i.”
 
 ### Circuit drawing
-Draw ground 0 along the bottom. Draw L vertically at 9 o’clock from A above to 0 below, with i south. From A draw 3 Ω east to B; mark u positive at A and negative at B. Draw 5 Ω south from B to 0. Draw 1 Ω east from B to D. Draw the dependent voltage source 2u south from D to 0, + at D and − at 0.
+Draw a rectangle, about twice as wide as tall. Use the two outer vertical lines and 1 internal vertical line between the top and bottom lines, giving 3 parallel branches. Label the top-left corner A, top-middle junction B, top-right corner D, and bottom line 0, marked ground. Put a dot at every junction.
+- Left vertical line: a row of small bumps, write L = (1/6) H beside it, i downward.
+- Top line, left half: a small box on the line, write 3 Ω beside it, u + at A and − at B; right half: a small box on the line, write 1 Ω beside it.
+- Middle vertical line: a small box on the line, write 5 Ω beside it; right vertical line: a small diamond, + on the top side and − on the bottom side, write 2u beside it.
 
 ### Independently verified solution
-Replace L by test voltage U0 = VA, + above. Draw I0 east from A through 3 Ω:
+Replace L on the left vertical line by a small circle on the line, + on the top side and − on the bottom side, write U0 = VA beside it. Draw I0 rightward on the top line through 3 Ω:
 \[
 u=3I_0,\qquad V_B=U_0-u.
 \]
@@ -2373,7 +2437,7 @@ u=3I_0\ \Rightarrow\ 6U_0=53I_0,
 - (c) IS = 18 A, R = 3 Ω.
 
 ### Circuit and independently verified solution
-Original: terminals a above b; source labeled −6 V, + above and − below, in series with 3 Ω.
+Original: Draw a straight vertical line with open terminals a at the top and b at the bottom. On its upper half draw a small circle on the line, + on the top side and − on the bottom side, write −6 V beside it; on its lower half draw a small box on the line, write 3 Ω beside it.
 \[
 U_{ab,\rm oc}=-6\ \mathrm V,\qquad R_N=3\ \Omega.
 \]
@@ -2389,7 +2453,7 @@ I_S=-I_{N,\uparrow}=\boxed{2\ \mathrm A}.
 \boxed{\text{Answer (a): }I_S=2\ \mathrm A,\ R=3\ \Omega}.
 \]
 
-**Equivalent drawing:** Draw 3 Ω between a above and b below. In parallel draw a 2 A current source pointing south, a → b.
+**Equivalent drawing:** Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write 3 Ω beside it; on the right vertical line draw a small circle with an arrow inside pointing down, write 2 A beside it.
 
 ---
 
@@ -2403,7 +2467,7 @@ I_S=-I_{N,\uparrow}=\boxed{2\ \mathrm A}.
 - (c) IS = 2 A, R = 1 Ω.
 
 ### Circuit and independently verified solution
-From A draw 1 Ω south to X. Between X and B draw the 2 V source, + at X, in parallel with another 1 Ω.
+Draw a rectangle, about twice as wide as tall. Add a middle vertical line. Leave a gap in the right vertical line, write A and B at the upper and lower ends. Label the top-left corner X. On the top line, between X and A, draw a small box on the line, write 1 Ω beside it. On the left vertical line draw a small circle on the line, + on the top side and − on the bottom side, write 2 V beside it; on the middle vertical line draw a small box on the line, write 1 Ω beside it. The bottom line is an ideal wire to B. Put a dot at every junction.
 \[
 U_{\rm oc}=2\ \mathrm V.
 \]
@@ -2416,7 +2480,7 @@ R_N=1+(1\parallel0)=1\ \Omega,
 \boxed{\text{Answer (c): }I_S=2\ \mathrm A,\ R=1\ \Omega}.
 \]
 
-**Equivalent drawing:** Between A above and B below draw 1 Ω in parallel with a 2 A current source pointing north, B → A.
+**Equivalent drawing:** Draw a rectangle, about twice as wide as tall. Label the top line A and bottom line B, with a dot on each. On the left vertical line draw a small box on the line, write 1 Ω beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write 2 A beside it.
 
 ---
 
@@ -2426,7 +2490,7 @@ R_N=1+(1\parallel0)=1\ \Omega,
 “Find all the equivalent circuit.”
 
 ### Equivalent-drawing convention
-Take v = Va − Vb. For Thevenin drawings place a above b; from a proceed south through RTh, then voltage source ETh, then to b. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings place RN directly between a and b, in parallel with the current source; positive IN points north, b → a, and negative IN points south, a → b.
+Take v = Va − Vb. For Thevenin drawings, draw a straight vertical line with open terminals a at the top and b at the bottom. On the upper half draw a small box on the line, write RTh beside it; on the lower half draw a small circle on the line, + on the top side and − on the bottom side, write ETh beside it. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings, draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write RN beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write IN beside it. Positive IN points up, b → a; for negative IN reverse the arrow to point down, a → b.
 
 
 ### (a) Ideal voltage source parallel with a current source
@@ -2435,7 +2499,7 @@ The 10 V source has + at a and − at b:
 v=10\ \mathrm V,
 \qquad \boxed{E_{\rm Th}=10\ \mathrm V,\ R_{\rm Th}=0}.
 \]
-**Equivalent drawing:** A single ideal 10 V source, + at a and − at b. No finite Norton equivalent.
+**Equivalent drawing:** Draw a straight vertical line with open terminals a at the top and b at the bottom. At its centre draw a small circle on the line, + on the top side and − on the bottom side, write 10 V beside it. No finite Norton equivalent.
 
 
 
@@ -2447,7 +2511,7 @@ v=10\ \mathrm V,
 “Find all the equivalent circuit.”
 
 ### Equivalent-drawing convention
-Take v = Va − Vb. For Thevenin drawings place a above b; from a proceed south through RTh, then voltage source ETh, then to b. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings place RN directly between a and b, in parallel with the current source; positive IN points north, b → a, and negative IN points south, a → b.
+Take v = Va − Vb. For Thevenin drawings, draw a straight vertical line with open terminals a at the top and b at the bottom. On the upper half draw a small box on the line, write RTh beside it; on the lower half draw a small circle on the line, + on the top side and − on the bottom side, write ETh beside it. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings, draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write RN beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write IN beside it. Positive IN points up, b → a; for negative IN reverse the arrow to point down, a → b.
 
 
 ### (b) Ideal voltage source series with a current source
@@ -2471,11 +2535,11 @@ No finite Thevenin equivalent.
 “Find all the equivalent circuit.”
 
 ### Equivalent-drawing convention
-Take v = Va − Vb. For Thevenin drawings place a above b; from a proceed south through RTh, then voltage source ETh, then to b. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings place RN directly between a and b, in parallel with the current source; positive IN points north, b → a, and negative IN points south, a → b.
+Take v = Va − Vb. For Thevenin drawings, draw a straight vertical line with open terminals a at the top and b at the bottom. On the upper half draw a small box on the line, write RTh beside it; on the lower half draw a small circle on the line, + on the top side and − on the bottom side, write ETh beside it. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings, draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write RN beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write IN beside it. Positive IN points up, b → a; for negative IN reverse the arrow to point down, a → b.
 
 
 ### (c) Two parallel branches
-Top branch, a → b: 2 Ω, then a 2 A source pointing toward b. Bottom branch: 4 Ω, then a 4 V source with + toward a.
+Draw a rectangle, about twice as wide as tall. Put open leads at the midpoint of the left and right vertical lines, labelled a and b. On the top line, left half, draw a small box on the line, write 2 Ω beside it; right half, draw a small circle with an arrow inside pointing right, write 2 A beside it. On the bottom line, left half, draw a small box on the line, write 4 Ω beside it; right half, draw a small circle on the line, + on the left side and − on the right side, write 4 V beside it. Put a dot at each lead junction.
 
 At open circuit:
 \[
@@ -2487,7 +2551,7 @@ R_{\rm Th}=4\ \Omega,
 \qquad \boxed{E_{\rm Th}=-4\ \mathrm V,\ R_{\rm Th}=4\ \Omega},
 \qquad I_N=\frac{-4}{4}=-1\ \mathrm A.
 \]
-**Equivalent drawings:** A 4 V source positive toward b, series 4 Ω; or a 1 A source a → b, parallel 4 Ω.
+**Equivalent drawings:** Draw a straight vertical line with open terminals a at the top and b at the bottom. On its upper half draw a small box on the line, write 4 Ω beside it; on its lower half draw a small circle on the line, + on the bottom side and − on the top side, write 4 V beside it. Alternatively: Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write 4 Ω beside it; on the right vertical line draw a small circle with an arrow inside pointing down, write 1 A beside it.
 
 
 
@@ -2499,11 +2563,11 @@ R_{\rm Th}=4\ \Omega,
 “Find all the equivalent circuit.”
 
 ### Equivalent-drawing convention
-Take v = Va − Vb. For Thevenin drawings place a above b; from a proceed south through RTh, then voltage source ETh, then to b. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings place RN directly between a and b, in parallel with the current source; positive IN points north, b → a, and negative IN points south, a → b.
+Take v = Va − Vb. For Thevenin drawings, draw a straight vertical line with open terminals a at the top and b at the bottom. On the upper half draw a small box on the line, write RTh beside it; on the lower half draw a small circle on the line, + on the top side and − on the bottom side, write ETh beside it. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings, draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write RN beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write IN beside it. Positive IN points up, b → a; for negative IN reverse the arrow to point down, a → b.
 
 
 ### (d) Voltage source shunting 2 Ω
-Label the middle node X. The 5 V source fixes Va − VX = 5. Between X and b, 5 Ω is parallel with a 2 A source pointing X → b:
+Draw a rectangle, about twice as wide as tall. Add a horizontal line halfway down, making two rectangles stacked vertically. Label the top line a, middle line X, and bottom line b, with a dot at every junction. On the upper-left vertical segment draw a small circle on the line, + on the top side and − on the bottom side, write 5 V beside it; on the upper-right segment draw a small box on the line, write 2 Ω beside it. On the lower-left segment draw a small box on the line, write 5 Ω beside it; on the lower-right segment draw a small circle with an arrow inside pointing down, write 2 A beside it. The 5 V source fixes Va − VX = 5. Between X and b, 5 Ω is parallel with a 2 A source pointing X → b:
 \[
 \frac{V_X-V_b}{5}+2=0\ \Rightarrow\ V_X-V_b=-10\ \mathrm V.
 \]
@@ -2514,7 +2578,7 @@ E_{\rm Th}=5-10=-5\ \mathrm V,
 \[
 \boxed{E_{\rm Th}=-5\ \mathrm V,\ R_{\rm Th}=5\ \Omega,\ I_N=-1\ \mathrm A}.
 \]
-**Equivalent drawings:** A 5 V source positive toward b, series 5 Ω; or a 1 A source a → b, parallel 5 Ω.
+**Equivalent drawings:** Draw a straight vertical line with open terminals a at the top and b at the bottom. On its upper half draw a small box on the line, write 5 Ω beside it; on its lower half draw a small circle on the line, + on the bottom side and − on the top side, write 5 V beside it. Alternatively: Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write 5 Ω beside it; on the right vertical line draw a small circle with an arrow inside pointing down, write 1 A beside it.
 
 
 
@@ -2526,11 +2590,11 @@ E_{\rm Th}=5-10=-5\ \mathrm V,
 “Find all the equivalent circuit.”
 
 ### Equivalent-drawing convention
-Take v = Va − Vb. For Thevenin drawings place a above b; from a proceed south through RTh, then voltage source ETh, then to b. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings place RN directly between a and b, in parallel with the current source; positive IN points north, b → a, and negative IN points south, a → b.
+Take v = Va − Vb. For Thevenin drawings, draw a straight vertical line with open terminals a at the top and b at the bottom. On the upper half draw a small box on the line, write RTh beside it; on the lower half draw a small circle on the line, + on the top side and − on the bottom side, write ETh beside it. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings, draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write RN beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write IN beside it. Positive IN points up, b → a; for negative IN reverse the arrow to point down, a → b.
 
 
 ### (e) Three resistors and three sources
-Set Vb = 0. Label the lower internal node D, middle node C, and upper internal node T. The bottom 5 V source has + at b:
+Set Vb = 0. For the node-label layout, sketch a vertical guide, not a circuit wire. Mark T at its upper end, C at its centre, and D at its lower end, then erase the guide. On the bottom source line between D and b draw a small circle on the line, + on the right side and − on the left side, write 5 V beside it, with D on the left and b on the right. The bottom 5 V source has + at b:
 \[
 V_D=-5\ \mathrm V.
 \]
@@ -2555,7 +2619,7 @@ R_{\rm Th}=5+10+5=20\ \Omega.
 \[
 \boxed{E_{\rm Th}=-5\ \mathrm V,\ R_{\rm Th}=20\ \Omega,\ I_N=-0.25\ \mathrm A}.
 \]
-**Equivalent drawings:** A 5 V source positive toward b, series 20 Ω; or a 0.25 A source a → b, parallel 20 Ω.
+**Equivalent drawings:** Draw a straight vertical line with open terminals a at the top and b at the bottom. On its upper half draw a small box on the line, write 20 Ω beside it; on its lower half draw a small circle on the line, + on the bottom side and − on the top side, write 5 V beside it. Alternatively: Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write 20 Ω beside it; on the right vertical line draw a small circle with an arrow inside pointing down, write 0.25 A beside it.
 
 
 
@@ -2567,11 +2631,11 @@ R_{\rm Th}=5+10+5=20\ \Omega.
 “Find all the equivalent circuit.”
 
 ### Equivalent-drawing convention
-Take v = Va − Vb. For Thevenin drawings place a above b; from a proceed south through RTh, then voltage source ETh, then to b. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings place RN directly between a and b, in parallel with the current source; positive IN points north, b → a, and negative IN points south, a → b.
+Take v = Va − Vb. For Thevenin drawings, draw a straight vertical line with open terminals a at the top and b at the bottom. On the upper half draw a small box on the line, write RTh beside it; on the lower half draw a small circle on the line, + on the top side and − on the bottom side, write ETh beside it. For positive ETh mark the source + above and − below; for negative ETh reverse its physical polarity. For Norton drawings, draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write RN beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write IN beside it. Positive IN points up, b → a; for negative IN reverse the arrow to point down, a → b.
 
 
 ### (f) Current-source/resistor input section feeding two voltage-source branches
-Label the upper internal node X and set Vb = 0. The branch-source upper nodes are +2 V and −4 V. At open a:
+For the node-label layout, sketch a rectangle as a guide, not a circuit wire; put X at its upper-left corner and b at its lower-left corner, then erase the guide. Set Vb = 0. The branch-source upper nodes are +2 V and −4 V. At open a:
 \[
 \frac{V_a-V_X}{2}=5\ \Rightarrow\ V_a-V_X=10\ \mathrm V.
 \]
@@ -2586,7 +2650,7 @@ R_{\rm Th}=2+(2\parallel2)=3\ \Omega.
 \[
 \boxed{E_{\rm Th}=9\ \mathrm V,\ R_{\rm Th}=3\ \Omega,\ I_N=3\ \mathrm A}.
 \]
-**Equivalent drawings:** A 9 V source positive toward a, series 3 Ω; or a 3 A source b → a, parallel 3 Ω.
+**Equivalent drawings:** Draw a straight vertical line with open terminals a at the top and b at the bottom. On its upper half draw a small box on the line, write 3 Ω beside it; on its lower half draw a small circle on the line, + on the top side and − on the bottom side, write 9 V beside it. Alternatively: Draw a rectangle, about twice as wide as tall. Label the top line a and bottom line b, with a dot on each. On the left vertical line draw a small box on the line, write 3 Ω beside it; on the right vertical line draw a small circle with an arrow inside pointing up, write 3 A beside it.
 
 ---
 
@@ -2610,7 +2674,7 @@ U_{\rm oc}=8\ \mathrm V,
 \boxed{\text{Answer (c): }U_{\rm oc}=8\ \mathrm V,\ R_0=4\ \Omega}.
 \]
 
-**Equivalent drawing:** Place a above b. Draw an 8 V source positive toward a, in series with 4 Ω. Mark u positive at a and negative at b; draw output current i leaving a.
+**Equivalent drawing:** Draw a straight vertical line with open terminals a at the top and b at the bottom. On its upper half draw a small box on the line, write 4 Ω beside it; on its lower half draw a small circle on the line, + on the top side and − on the bottom side, write 8 V beside it. Mark u + at a and − at b; draw output current i upward out of terminal a.
 
 ---
 
@@ -2622,7 +2686,7 @@ U_{\rm oc}=8\ \mathrm V,
 Choices: (a) 3 A; (b) 2 A; (c) 1 A.
 
 ### Circuit drawing
-Draw IS north from B to X. Draw 4 Ω east from X to Y. From Y draw 4 Ω south to B, and 1 Ω east to open terminal A.
+Draw a rectangle, about twice as wide as tall. Label the top-left corner X, top-right corner Y, and bottom line B. Add a middle vertical line near the right side. Leave a gap in the right vertical line, write A and B at the upper and lower ends. On the left vertical line draw a small circle with an arrow inside pointing up, write IS beside it; on the top line between X and Y draw a small box on the line, write 4 Ω beside it; on the middle vertical line draw a small box on the line, write 4 Ω beside it; on the top line between Y and open terminal A draw a small box on the line, write 1 Ω beside it. Put a dot at every junction.
 
 ### Independently verified solution
 \[
@@ -2638,4 +2702,4 @@ Opening the current source disconnects the left-hand 4 Ω branch:
 R_{\rm Th}=1+4=\boxed{5\ \Omega}.
 \]
 
-**Equivalent drawing:** From A proceed south through 5 Ω, then an 8 V source with + above and − at B.
+**Equivalent drawing:** Draw a straight vertical line with open terminals A at the top and B at the bottom. On its upper half draw a small box on the line, write 5 Ω beside it; on its lower half draw a small circle on the line, + on the top side and − on the bottom side, write 8 V beside it.
